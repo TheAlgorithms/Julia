@@ -19,8 +19,21 @@ divisors(-1)    # throws DomainError
 Contributed by: [Praneeth Jain](https://www.github.com/PraneethJain)
 """
 function divisors(n::Int)
-    n <= 0 && throw(DomainError("factors only works for positive integers"))
-    return [i for i in 1:n if n % i == 0]
+    n <= 0 && throw(DomainError(n, "divisors only works for positive integers"))
+    small = Int[]
+    large = Int[]
+    limit = isqrt(n)
+    for i in 1:limit
+        q, r = divrem(n, i)
+        if r == 0
+            push!(small, i)
+            if q != i
+                push!(large, q)
+            end
+        end
+    end
+    reverse!(large)
+    return append!(small, large)
 end
 
 """
@@ -44,7 +57,20 @@ sum_divisors(-1)    # throws DomainError
 Contributed by: [Praneeth Jain](https://www.github.com/PraneethJain)
 """
 function sum_divisors(n::Int)
-    return sum(divisors(n))
+    n <= 0 &&
+        throw(DomainError(n, "sum_divisors only works for positive integers"))
+    total = 0
+    limit = isqrt(n)
+    for i in 1:limit
+        q, r = divrem(n, i)
+        if r == 0
+            total += i
+            if q != i
+                total += q
+            end
+        end
+    end
+    return total
 end
 
 """
@@ -68,7 +94,21 @@ aliquot_sum(-1)     # throws DomainError
 Contributed by: [Praneeth Jain](https://www.github.com/PraneethJain)
 """
 function aliquot_sum(n::Int)
-    return sum_divisors(n) - n
+    n <= 0 &&
+        throw(DomainError(n, "aliquot_sum only works for positive integers"))
+    n == 1 && return 0
+    total = 1
+    limit = isqrt(n)
+    for i in 2:limit
+        q, r = divrem(n, i)
+        if r == 0
+            total += i
+            if q != i
+                total += q
+            end
+        end
+    end
+    return total
 end
 
 """
@@ -93,16 +133,28 @@ num_divisors(-1)      # throws DomainError
 Contributed by: [Praneeth Jain](https://www.github.com/PraneethJain)
 """
 function num_divisors(n::Int)
-    n <= 0 && throw(DomainError("expected a positive integer"))
+    n <= 0 && throw(DomainError(n, "expected a positive integer"))
     result = 1
+    e = 0
+    while iseven(n)
+        e += 1
+        n >>= 1
+    end
+    result *= e + 1
+
+    i = 3
     limit = isqrt(n)
-    for i in 2:limit
-        e = 0
-        while n % i == 0
-            e += 1
-            n /= i
+    while i <= limit
+        if n % i == 0
+            e = 0
+            while n % i == 0
+                e += 1
+                n ÷= i
+            end
+            result *= e + 1
+            limit = isqrt(n)
         end
-        result *= e + 1
+        i += 2
     end
 
     if n > 1

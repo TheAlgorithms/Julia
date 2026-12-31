@@ -18,41 +18,57 @@ julia> @test_throws AssertionError gauss_jordan(M2)     # Test Passed - Thrown: 
 # Contributed By:- [AugustoCL](https://github.com/AugustoCL)
 """
 function gauss_jordan(A::AbstractMatrix{T}) where {T<:Number}
+    F = float(T)
+    M = Matrix{F}(A)
+    m, n = size(M)
+    @assert m <= n "Must insert a non-singular matrix or a system matrix [A b]"
+    (m == 0 || n == 0) && return M
 
-    # check if matrix is singular
-    m, n = size(A)
-    if m == n
-        @assert determinant(A) ≠ 0.0 "Must insert a non-singular matrix"
-    else
-        @assert determinant(A[:, 1:(end-1)]) ≠ 0.0 "Must insert a non-singular matrix or a system matrix [A b]"
+    # Scale singularity tolerance to matrix magnitude
+    max_entry = zero(real(F))
+    @inbounds for x in M
+        ax = abs(x)
+        ax > max_entry && (max_entry = ax)
     end
+    tol = eps(real(F)) * max(m, n) * max_entry
 
-    # execute the gauss-jordan elimination
-    for i in axes(A, 1)
-        if A[i, i] == 0.0
-            for n in (i+1):m                           # iterate in lines below to check if could be swap
-                if A[n, i] ≠ 0.0                        # condition to swap row
-                    L = copy(A[i, :])                   # copy line to swap
-                    A[i, :] = A[n, :]                   # swap occur
-                    A[n, :] = L
-                    break
-                end
+    # Gauss-Jordan elimination with partial pivoting and in-place scalar loops
+    @inbounds for i in 1:m
+        pivot_row = i
+        pivot_abs = abs(M[i, i])
+        for r in (i+1):m
+            cand_abs = abs(M[r, i])
+            if cand_abs > pivot_abs
+                pivot_abs = cand_abs
+                pivot_row = r
             end
         end
 
-        @. A[i, :] = A[i, :] ./ A[i, i]                  # divide pivot line by pivot element
+        @assert pivot_abs > tol "Must insert a non-singular matrix"
 
-        for j in axes(A, 1)                               # iterate each line for each pivot column, except pivot line
-            if j ≠ i                                     # jump pivot line
-                @. A[j, :] = A[j, :] - A[i, :] * A[j, i]   # apply gauss jordan in each line
+        if pivot_row != i
+            for col in i:n
+                M[i, col], M[pivot_row, col] = M[pivot_row, col], M[i, col]
+            end
+        end
+
+        pivot = M[i, i]
+        inv_pivot = inv(pivot)
+        M[i, i] = one(F)
+        for col in (i+1):n
+            M[i, col] *= inv_pivot
+        end
+
+        for j in 1:m
+            j == i && continue
+            factor = M[j, i]
+            iszero(factor) && continue
+            M[j, i] = zero(F)
+            for col in (i+1):n
+                M[j, col] -= factor * M[i, col]
             end
         end
     end
 
-    return A
-end
-
-# using multiple dispatch to avoid InexactError with Integers
-function gauss_jordan(A::AbstractMatrix{T}) where {T<:Integer}
-    return gauss_jordan(convert(Matrix{Float64}, A))
+    return M
 end

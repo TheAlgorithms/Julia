@@ -11,22 +11,13 @@
 Contributed By:- [Mayur Dahibhate](https://github.com/mayurdahibhate)
 """
 
-function permutation(n, r)
-    function factorial(n)
-        fact = 1
-
-        if n == 0 || n == 1
-            return fact
-        end
-
-        for i in 1:n
-            fact = fact * i
-        end
-
-        return fact
+function permutation(n::Integer, r::Integer)
+    n < 0 && throw(DomainError(n, "n must be non-negative"))
+    T = promote_type(typeof(n), typeof(r))
+    (r < 0 || r > n) && return zero(T)
+    res = one(T)
+    for k in (n-r+1):n
+        res = Base.checked_mul(res, convert(T, k))
     end
-
-    perm = factorial(n) / factorial(n - r)
-
-    return convert(Int64, perm)
+    return res
 end

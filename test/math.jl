@@ -3,7 +3,8 @@ using TheAlgorithms.Math
     @testset "Math: abs.jl(Absolute Value) " begin
         @test abs_val(-100) == 100
         @test abs_val(0) == 0
-        @test abs(123.1) == 123.1
+        @test abs_val(123.1) == 123.1
+        @test !signbit(abs_val(-0.0))
         @test abs_val(-1000) == 1000
         @test abs_val(1000) == 1000
 
@@ -14,12 +15,17 @@ using TheAlgorithms.Math
         @test abs_min([1, 3, 4]) == 1
         @test abs_min([-3, 1, 2]) == 1
         @test abs_min([-7, -3, 6]) == -3
+        @test abs_max(Int8[-128, 5]) == Int8(-128)
+        @test abs_min(Int8[-128, 1]) == Int8(1)
+        @test_throws ArgumentError abs_max(Int[])
+        @test_throws ArgumentError abs_min(Int[])
     end
 
     @testset "Math: Amicable Numbers" begin
         @test amicable_pairs(10) == []
         @test amicable_pairs(400) == [220 => 284]
         @test amicable_pairs(2000) == [220 => 284, 1184 => 1210]
+        @test amicable_pairs(284) == []
         @test_throws DomainError amicable_pairs(-1)
     end
 
@@ -97,6 +103,11 @@ using TheAlgorithms.Math
         @test area_polygon([(0, 0), (100, 0), (0, 100)]) == 5000.0
         @test area_polygon([0 0; 100 0; 100 100; 0 100]) == 10000.0
         @test area_polygon([(6, 4.5), (5, 4.5), (4.5, 5.5), (5, 6.5)]) == 1.5
+        @test area_polygon([1 1; 2 1; 2 2; 1 2]) == 1.0
+        @test area_polygon([1 2 2 1; 1 1 2 2]) == 1.0
+        poly = [(0, 0), (10, 0), (0, 10)]
+        @test area_polygon(poly) == 50.0
+        @test length(poly) == 3
         @test_throws DomainError area_polygon([0 0; 100 0])
         @test_throws DomainError area_polygon([(6, 4.63), (5, 4.63)])
     end
@@ -154,6 +165,10 @@ using TheAlgorithms.Math
             @test bin_length_func(1024) == 11
             @test_throws DomainError bin_length_func(-1)
         end
+        @test bin_length(Int64(1) << 54 - 1) == 54
+        @test bin_length(typemax(Int64)) == 63
+        @test bin_length_short(Int64(1) << 62) == 63
+        @test bin_length_short(typemax(Int64)) == 63
     end
 
     @testset "Math: Catalan Number" begin
@@ -164,21 +179,23 @@ using TheAlgorithms.Math
     end
 
     @testset "Math: Ceil" begin
-        @test TheAlgorithms.ceil(1.3) == 2.0
-        @test TheAlgorithms.ceil(2.0) == 2.0
-        @test TheAlgorithms.ceil(-1.5) == -1.0
+        @test TheAlgorithms.Math.ceil(1.3) == 2.0
+        @test TheAlgorithms.Math.ceil(2.0) == 2.0
+        @test TheAlgorithms.Math.ceil(-1.5) == -1.0
     end
 
     @testset "Math: Floor" begin
-        @test TheAlgorithms.floor(1.3) == 1
-        @test TheAlgorithms.floor(2.0) == 2.0
-        @test TheAlgorithms.floor(-1.7) == -2.0
+        @test TheAlgorithms.Math.floor(1.3) == 1.0
+        @test TheAlgorithms.Math.floor(2.0) == 2.0
+        @test TheAlgorithms.Math.floor(-1.7) == -2.0
     end
 
     @testset "Math: Collatz Sequence" begin
         @test collatz_sequence(3) == [3, 10, 5, 16, 8, 4, 2, 1]
         @test collatz_sequence(42) == [42, 21, 64, 32, 16, 8, 4, 2, 1]
         @test collatz_sequence(5) == [5, 16, 8, 4, 2, 1]
+        @test_throws DomainError collatz_sequence(0)
+        @test_throws DomainError collatz_sequence(-3)
     end
 
     @testset "Math: Combination" begin
@@ -188,6 +205,7 @@ using TheAlgorithms.Math
         @test combination(12, 3) == 220
         @test combination(5, 5) == 1
         @test combination(4, 2) == 6
+        @test combination(30, 2) == 435
     end
 
     @testset "Math: Divisors" begin
@@ -210,6 +228,7 @@ using TheAlgorithms.Math
         @test num_divisors(13) == 2
         @test num_divisors(420) == 24
         @test num_divisors(1345) == 4
+        @test iseven(num_divisors(2 * ((Int64(1) << 53) + 1)))
         @test_throws DomainError num_divisors(-1)
     end
 
@@ -227,6 +246,7 @@ using TheAlgorithms.Math
 
     @testset "Math: Euler Method" begin
         @test euler_method((x, t) -> x, 1, (0, 5))[1][end] == 143.33937864611195
+        @test euler_method((x, t) -> t, 0, (2, 4), 1)[2] == [2.0, 3.0]
     end
 
     @testset "Math: Eulers Totient" begin
@@ -265,6 +285,8 @@ using TheAlgorithms.Math
         @test krishnamurthy(145) == true
         @test krishnamurthy(240) == false
         @test krishnamurthy(1) == true
+        @test krishnamurthy(0) == false
+        @test krishnamurthy(145.0) == true
         @test_throws ErrorException krishnamurthy(0.1)
         @test_throws ErrorException krishnamurthy(-1)
     end
@@ -273,12 +295,15 @@ using TheAlgorithms.Math
         @test is_mersenne_prime(3) == true
         @test is_mersenne_prime(15) == false
         @test is_mersenne_prime(8191) == true
+        @test is_mersenne_prime(-1) == false
+        @test is_mersenne_prime(Int64(1) << 61 - 1) == true
         @test get_mersenne_primes(100) == [3, 7, 31]
         @test get_mersenne_primes(1000) == [3, 7, 31, 127]
         @test get_mersenne_primes(10000) == [3, 7, 31, 127, 8191]
     end
 
     @testset "Math: Monte Carlo Integration" begin
+        TheAlgorithms.Random.seed!(42)
         @test isapprox(
             monte_carlo_integration(x -> 3 * x^2, 0, 1, 100000),
             1,
@@ -295,6 +320,7 @@ using TheAlgorithms.Math
         @test partitions_recursive.(0:9) == [1, 1, 2, 3, 5, 7, 11, 15, 22, 30]
         @test partitions_recursive(50) == 204226
         @test_throws DomainError partitions_recursive(-1)
+        @test_throws DomainError TheAlgorithms.Math.partitions_k_parts(-1, 2)
     end
 
     @testset "Math: Prime Check" begin
@@ -320,14 +346,20 @@ using TheAlgorithms.Math
         @test prime_factors(0) == []
         @test prime_factors(100) == [2, 2, 5, 5]
         @test prime_factors(2560) == [2, 2, 2, 2, 2, 2, 2, 2, 2, 5]
+        @test prime_factors(11) == [11]
+        @test prime_factors(35) == [5, 7]
     end
 
     @testset "Math: Perfect Cube" begin
         @test perfect_cube(27) == true
+        @test perfect_cube(-27) == true
         @test perfect_cube(4) == false
+        @test perfect_cube(10^18) == true
+        @test perfect_cube(10^18 + 1) == false
     end
 
     @testset "Math: Perfect Number" begin
+        @test perfect_number(1) == false
         @test perfect_number(27) == false
         @test perfect_number(28) == true
         @test perfect_number(496) == true
@@ -350,23 +382,24 @@ using TheAlgorithms.Math
         @test permutation(12, 3) == 1320
         @test permutation(5, 5) == 120
         @test permutation(4, 2) == 12
+        @test permutation(21, 1) == 21
     end
 
     @testset "Math: Riemann Sum Integration" begin
         @test isapprox(
             riemann_integration(x -> x, 1, 3, 1_000, :midpoint),
             4.0,
-            atol = 0.01,
+            atol = 1e-12,
         )
         @test isapprox(
             riemann_integration(x -> x, 1, 3, 1_000, :left),
-            4.0,
-            atol = 0.01,
+            3.998,
+            atol = 1e-12,
         )
         @test isapprox(
             riemann_integration(x -> x, 1, 3, 1_000, :right),
-            4.0,
-            atol = 0.01,
+            4.002,
+            atol = 1e-12,
         )
         @test_throws ArgumentError riemann_integration(
             x -> x,
@@ -408,12 +441,14 @@ using TheAlgorithms.Math
         @test sum_gp(-1, 2, 10) == -1023.0
         @test sum_gp(1, -2, 10) == -341.0
         @test sum_gp(10, 1, 3) == 30.0
+        @test isapprox(sum_gp(1, 2, 64), 2.0^64 - 1.0, rtol = 1e-12)
     end
 
     @testset "Math: Sieve of Eratosthenes" begin
         @test eratosthenes(20) == [2, 3, 5, 7, 11, 13, 17, 19]
         @test eratosthenes(2) == [2]
         @test eratosthenes(1) == Int64[] # No prime number less that 1, so it should return empty array.
+        @test eratosthenes(0) == Int[]
     end
 
     @testset "Math: Babylonian Square Root" begin
@@ -435,6 +470,7 @@ using TheAlgorithms.Math
             2,
             atol = 0.1,
         )
+        @test trapezoid_integration(x -> x, 0, 2, 1) == 2.0
     end
 
     @testset "Math: Simpson's Integration" begin
@@ -449,6 +485,7 @@ using TheAlgorithms.Math
             atol = 0.1,
         )
         @test simpsons_integration(x -> 4 / (1 + x^2), 0, 1, 100_000) ≈ pi
+        @test_throws DomainError simpsons_integration(x -> x, 0, 1, 3)
     end
 
     @testset "Math: Volume of Various Shapes" begin
@@ -481,10 +518,16 @@ using TheAlgorithms.Math
     @testset "Math: Verlet scheme" begin
         @test verlet_integration(x -> -x, [0.0, 0.1], (1, 10))[end][end] ==
               9.999
+        vx, vt = verlet_integration(x -> -x, [0.0, 0.1], (0, 0.3), 0.1)
+        @test length(vx) == length(vt)
     end
 
     @testset "Math: Least common multiple" begin
         @test least_common_multiple(12, 76) == 228
         @test least_common_multiple(5, -10) == 10
+        @test least_common_multiple(-5, -10) == 10
+        @test least_common_multiple(0, 5) == 0
+        @test least_common_multiple(1_000_003, 1_000_033) ==
+              1_000_003 * 1_000_033
     end
 end

@@ -18,8 +18,9 @@ average_absolute_deviation([5.5, 64.3, 100.4])  # returns 34.16
 
 Contributed by [Praneeth Jain](https://www.github.com/PraneethJain)
 """
-function average_absolute_deviation(numbers::Vector{T}) where {T<:Number}
+function average_absolute_deviation(numbers::AbstractVector{<:Number})
     len = length(numbers)
-    mean = sum(numbers) / len
-    return round(sum(abs(num - mean) for num in numbers) / len, digits = 2)
+    len == 0 && throw(ArgumentError("input vector must not be empty"))
+    avg = sum(float, numbers) / len
+    return round(sum(num -> abs(num - avg), numbers) / len; digits = 2)
 end

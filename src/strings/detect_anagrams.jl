@@ -24,12 +24,29 @@ Given "listen" and a list of candidates like "enlists" "google" "inlets" "banana
 
 Inspired by the [Extreme Startup game](https://github.com/rchatley/extreme_startup)
 """
-function detect_anagrams(subject, candidates)
-    function condition(i)
-        return sort(collect(lowercase(subject))) == sort(collect(lowercase(i)))
+function _char_counts!(counts::Dict{Char,Int}, s::AbstractString)
+    empty!(counts)
+    for c in s
+        counts[c] = get(counts, c, 0) + 1
     end
-    collection = collect(
-        word for word in candidates if lowercase(word) != lowercase(subject)
-    )
-    return filter(condition, collection)
+    return counts
+end
+
+function detect_anagrams(subject, candidates)
+    sub_lower = lowercase(subject)
+    sub_len = length(sub_lower)
+    sub_counts = _char_counts!(Dict{Char,Int}(), sub_lower)
+    cand_counts = Dict{Char,Int}()
+    result = eltype(candidates)[]
+
+    for word in candidates
+        w_lower = lowercase(word)
+        if length(w_lower) == sub_len && w_lower != sub_lower
+            _char_counts!(cand_counts, w_lower)
+            if cand_counts == sub_counts
+                push!(result, word)
+            end
+        end
+    end
+    return result
 end

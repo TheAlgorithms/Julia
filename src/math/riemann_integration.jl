@@ -36,22 +36,20 @@ julia> riemann_integration(x -> sin(x), 0, pi, 1000)          # integrate the si
 Contributed By:- [AugustoCL](https://github.com/AugustoCL)
 """
 function riemann_integration(
-    f::Function,
+    f,
     a::Real,
     b::Real,
     n::Int,
     approx::Symbol = :midpoint,
 )
-    # width of the rectangles
+    n <= 0 && throw(DomainError(n, "n must be a positive integer"))
     Δₓ = (b - a) / n
-
-    # methods of approximation (:midpoint, :left, :right)
-    if approx == :midpoint
-        sum_range = (a+Δₓ/2):Δₓ:(b-Δₓ/2)
+    offset = if approx == :midpoint
+        oftype(Δₓ, 0.5)
     elseif approx == :left
-        sum_range = a:Δₓ:(b-Δₓ)
+        zero(Δₓ)
     elseif approx == :right
-        sum_range = (a+Δₓ):Δₓ:b
+        one(Δₓ)
     else
         throw(
             ArgumentError(
@@ -60,15 +58,9 @@ function riemann_integration(
         )
     end
 
-    # sum of the height of the rectangles
-    Σ = 0.0
-    for i in 2:length(sum_range)
-        a = sum_range[i-1]
-        b = sum_range[i]
-        xᵢ = a + (b - a) * rand()   # draw a uniform(a,b) for each subinterval [a,b]
-        Σ += f(xᵢ)
+    Σ = f(a + offset * Δₓ)
+    for i in 1:(n-1)
+        Σ += f(a + (i + offset) * Δₓ)
     end
-
-    # approximate integral of f
     return Δₓ * Σ
 end

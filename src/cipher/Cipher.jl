@@ -6,10 +6,7 @@ export Cipher
 """
 module Cipher
 
-using TheAlgorithms
-
 export caesar
-# export rotate
 export atbash_encode
 export affine
 export encrypt_vigenere

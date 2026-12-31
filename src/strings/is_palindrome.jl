@@ -1,15 +1,18 @@
 """
     is_palindrome(s)
-A set of functions to check if a given string
-is a palindrome.
+Check whether a given string is a palindrome (case-insensitive).
 
 Arguments:
- - s - a string =#
+ - `s`: a string
 """
-
-function is_palindrome(s) # Named function
-    s = lowercase(s)
-    return s == reverse(s)
+function is_palindrome(s::AbstractString)
+    isempty(s) && return true
+    i = firstindex(s)
+    j = lastindex(s)
+    while i < j
+        lowercase(s[i]) == lowercase(s[j]) || return false
+        i = nextind(s, i)
+        j = prevind(s, j)
+    end
+    return true
 end
-
-s -> s == reverse(s) # Anonymous

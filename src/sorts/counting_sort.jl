@@ -30,42 +30,53 @@ Assume the input as --> x=[-3, 1, -5, 0, -3]
 FINAL RESULT -->  [-5, -3, -3, 0, 1]                                                                                    
 """
 function counting_sort!(
-    arr::Vector{T},
+    arr::AbstractVector{T},
     l::Int = 1,
     r::Int = length(arr),
 ) where {T}
     if l >= r
         return nothing
     end
-    max = maximum(arr)
-    min = minimum(arr)
-    range = max - min + 1
-    count = Vector{T}(undef, range)
-    output = Vector{T}(undef, r)
-
-    for i in 1:range
-        count[i] = 0
+    if l < 1 || r > length(arr)
+        throw(BoundsError(arr, l:r))
+    end
+    if !(T <: Integer) && !all(x -> x isa Integer, @view arr[l:r])
+        throw(ArgumentError("counting_sort! requires integer elements"))
     end
 
-    # Store count of the item that appear in the 'arr' (STEP 2)
-    for i in 1:r
-        count[arr[i]-min+1] += 1
+    min_val, max_val = extrema(@view arr[l:r])
+    span = widen(max_val) - widen(min_val) + 1
+    if span > typemax(Int)
+        throw(OverflowError("counting sort range $span exceeds typemax(Int)"))
     end
+    range_len = Int(span)
+    n = r - l + 1
+    count = zeros(Int, range_len)
+    output = Vector{T}(undef, n)
 
-    # Calculate cumulative frequency in 'count' (STEP 3)
-    for i in 2:length(count)
-        count[i] += count[i-1]
-    end
+    @inbounds begin
+        # Store count of each item in arr[l:r] (STEP 2)
+        for i in l:r
+            count[Int(widen(arr[i])-widen(min_val))+1] += 1
+        end
 
-    # Build the 'output' by assigning the item into correct position (STEP 4)
-    for i in 1:r
-        index = arr[i] - min + 1
-        output[count[index]] = arr[i]
-        count[index] -= 1
-    end
+        # Calculate cumulative frequency in count (STEP 3)
+        for i in 2:range_len
+            count[i] += count[i-1]
+        end
 
-    # Copy the 'output' to 'arr', so that 'arr' contain sorted item (STEP 5)
-    for i in 1:r
-        arr[i] = output[i]
+        # Iterate right-to-left to preserve stability (STEP 4)
+        for i in r:-1:l
+            x = arr[i]
+            idx = Int(widen(x) - widen(min_val)) + 1
+            output[count[idx]] = x
+            count[idx] -= 1
+        end
+
+        # Copy sorted subrange back to arr[l:r] (STEP 5)
+        for i in 1:n
+            arr[l+i-1] = output[i]
+        end
     end
+    return nothing
 end

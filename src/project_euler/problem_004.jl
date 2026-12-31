@@ -16,24 +16,35 @@ problem_004()   # returns 906609
 Contributed by: [Praneeth Jain](https://www.github.com/PraneethJain)
 """
 function problem_004()
-    max = 0
-    for i in 100:999
-        for j in 100:999
+    best = 0
+    for i in 999:-1:100
+        i * 999 <= best && break
+        # Every 6-digit palindrome is divisible by 11
+        if i % 11 == 0
+            j_start = 999
+            j_step = -1
+        else
+            j_start = 990
+            j_step = -11
+        end
+        for j in j_start:j_step:i
             num = i * j
-            if num > max && is_palindrome(num)
-                max = num
+            num <= best && break
+            if is_palindrome(num)
+                best = num
             end
         end
     end
-    return max
+    return best
 end
 
 function is_palindrome(n::Int)
+    n < 0 && return false
     rev = 0
     num = n
     while num != 0
-        rev = 10 * rev + num % 10
-        num ÷= 10
+        num, rem = divrem(num, 10)
+        rev = 10 * rev + rem
     end
     return rev == n
 end

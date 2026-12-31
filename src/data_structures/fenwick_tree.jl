@@ -25,13 +25,13 @@ This is a function for generating the tree from the given array of numbers.
 # Returns
     - A Fenwick tree for the given array
 """
-function create_tree(arr::Array{T}) where {T<:Number}
+function create_tree(arr::AbstractArray{T}) where {T<:Number}
     # First we create one array that is copy of the given one
     tree = copy(arr)
 
     n = length(arr) # length of array and generated tree
 
-    for i in 1:n
+    @inbounds for i in 1:n
         parent = i + (i & -i) # Calculate the parent node by adding index and its least significant bit
         if parent <= n  # Check if parent index is part of the tree
             tree[parent] += tree[i] # Add the value of the child to the parent
@@ -45,25 +45,30 @@ end
 This is a function that returns the sum of the first x elements
 
 # Arguments
-    - tree::Array{T} - A Fenwick tree for an array
+    - tree::AbstractArray{T} - A Fenwick tree for an array
     - x::Integer - The number of the elements
 """
-function get_sum(tree::Array{T}, x::Integer) where {T<:Number}
-    sum = 0
+function get_sum(tree::AbstractArray{T}, x::Integer) where {T<:Number}
+    n = length(tree)
+    if x < 0 || x > n
+        throw(BoundsError(tree, x))
+    end
+    S = typeof(zero(T) + zero(T))
+    total = zero(S)
 
-    while x > 0
-        sum += tree[x]
+    @inbounds while x > 0
+        total += tree[x]
         x -= (x & -x) # Select all child nodes containing parts of the sum from the interval [1, x]
     end
 
-    return sum
+    return total
 end
 
 """
 This function calculate sum of the elements from the interval [x, y]
 
 # Arguments
-    - tree::Array{T} - A Fenwick tree for an array
+    - tree::AbstractArray{T} - A Fenwick tree for an array
     - x::Integer - The smaller number from the interval
     - y::Integer - The bigger number from the interval
 
@@ -71,7 +76,17 @@ This function calculate sum of the elements from the interval [x, y]
     - Sum of the elements from interval [x, y]
 """
 
-function get_sum(tree::Array{T}, x::Integer, y::Integer) where {T<:Number}
+function get_sum(
+    tree::AbstractArray{T},
+    x::Integer,
+    y::Integer,
+) where {T<:Number}
+    if x > y
+        throw(ArgumentError("x ($x) must be less than or equal to y ($y)"))
+    end
+    if x < 1 || y > length(tree)
+        throw(BoundsError(tree, x:y))
+    end
     return get_sum(tree, y) - get_sum(tree, x - 1)
 end
 
@@ -80,29 +95,34 @@ This function changes the tree to correspond to an array after adding k to the e
 at index x
 
 # Arguments
-    - tree::Array{T} - A Fenwick tree for an array
+    - tree::AbstractArray{T} - A Fenwick tree for an array
     - x::Integer - Index of the changed element
-    - k::Integer - An integer added to the element arr[x]
+    - k::Number - A number added to the element arr[x]
 """
-function change(tree::Array{T}, x::Integer, k::Integer) where {T<:Number}
-    while x < length(tree)
+function change(tree::AbstractArray{T}, x::Integer, k::Number) where {T<:Number}
+    n = length(tree)
+    if x < 1 || x > n
+        throw(BoundsError(tree, x))
+    end
+    @inbounds while x <= n
         tree[x] += k
         x += (x & -x)
     end
+    return tree
 end
 
 """
 Create a original array from the given tree
 
 # Arguments
-    - tree::Array{T} - an binary index tree which is used for calculating the original array
+    - tree::AbstractArray{T} - an binary index tree which is used for calculating the original array
 """
-function to_arr(tree::Array{T}) where {T<:Number}
+function to_arr(tree::AbstractArray{T}) where {T<:Number}
     n = length(tree)
 
     arr = copy(tree)
 
-    for i in 1:n
+    @inbounds for i in 1:n
         parent = i + (i & -i) # Calculate the parent node by adding index and its least significant bit
         if parent <= n  # Check if parent index is part of the tree
             arr[parent] -= tree[i] # Subtract the value of the child node from the value of the parent node

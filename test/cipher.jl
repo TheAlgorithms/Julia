@@ -19,6 +19,9 @@ using TheAlgorithms.Cipher
         @test caesar(2, "f(x)") == "h(z)"
 
         @test caesar(5, 'a') == 'f'
+        @test caesar(-1, 'a') == 'z'
+        @test caesar(-2, "abc") == "yza"
+        @test caesar(typemax(Int), 'a') isa Char
 
         # rot = 13
         # s = "abcdefghijklmnopqrstuvwxyz"
@@ -41,6 +44,8 @@ using TheAlgorithms.Cipher
             a = 7
             b = 2
             @test affine(input, alphabet, a, b) == "9630"
+            @test affine("a", "abcdefghijklmnopqrstuvwxyz", 1, -1) == "z"
+            @test affine("γ", "αβγ", 1, 0) == "γ"
         end
     end
 
@@ -57,5 +62,8 @@ using TheAlgorithms.Cipher
         text = "BUHANPXZWMDRL"
         key = "LAZYDOG"
         @test decrypt_vigenere(text, key) == "QUICKBROWNFOX"
+        @test_throws ArgumentError encrypt_vigenere("abc", "")
+        @test_throws ArgumentError encrypt_vigenere("abc", "123")
+        @test encrypt_vigenere("ab", "a") == "ab"
     end
 end

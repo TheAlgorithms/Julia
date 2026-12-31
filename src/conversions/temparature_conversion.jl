@@ -1,7 +1,7 @@
 """
 celsius_to_fahrenheit(celsius, ndigits::Int = 2)
 
-Converts celsius to fahrenheit and round to 2 decimal places
+Converts celsius to fahrenheit and rounds to `ndigits` decimal places
 
 # Example
 
@@ -14,14 +14,15 @@ celsius_to_fahrenheit(0) == 32.0              # returns true
 celsius_to_fahrenheit(20) == 68.0             # returns true
 ```
 """
-function celsius_to_fahrenheit(celsius, ndigits::Int = 2)
-    return round((float(celsius) * 1.8) + 32.0; digits = ndigits)
+function celsius_to_fahrenheit(celsius::Real, ndigits::Integer = 2)
+    x = float(celsius)
+    return round(x * 9 / 5 + oftype(x, 32); digits = ndigits)
 end
 
 """
 function celsius_to_kelvin(celsius, ndigits::Int = 2)
 
-Converts celsius to kelvin and round to 2 decimal places
+Converts celsius to kelvin and rounds to `ndigits` decimal places
 
 # Example
 
@@ -33,14 +34,16 @@ celsius_to_kelvin(20.0) == 293.15           # returns true
 ```
 
 """
-function celsius_to_kelvin(celsius, ndigits::Int = 2)
-    return round(float(celsius) + 273.15; digits = ndigits)
+function celsius_to_kelvin(celsius::Real, ndigits::Integer = 2)
+    x = float(celsius)
+    offset = convert(typeof(x), 27315) / 100
+    return round(x + offset; digits = ndigits)
 end
 
 """
 fahrenheit_to_celsius(fahrenheit, ndigits::Int = 2)
 
-Converts fahrenheit to celsius and round to 2 decimal places
+Converts fahrenheit to celsius and rounds to `ndigits` decimal places
 
 # Example
 
@@ -54,14 +57,15 @@ fahrenheit_to_celsius(60.0) == 15.56         # returns true
 fahrenheit_to_celsius(80.0) == 26.67         # returns true
 ```
 """
-function fahrenheit_to_celsius(fahrenheit, ndigits::Int = 2)
-    return round((float(fahrenheit) - 32.0) * 5 / 9; digits = ndigits)
+function fahrenheit_to_celsius(fahrenheit::Real, ndigits::Integer = 2)
+    x = float(fahrenheit)
+    return round((x - oftype(x, 32)) * 5 / 9; digits = ndigits)
 end
 
 """
 fahrenheit_to_kelvin(fahrenheit, ndigits::Int = 2)
 
-Converts fahrenheit to kelvin and round to 2 decimal places
+Converts fahrenheit to kelvin and rounds to `ndigits` decimal places
 
 # Example
 
@@ -75,17 +79,16 @@ fahrenheit_to_kelvin(60.0) == 288.71        # returns true
 fahrenheit_to_kelvin(80.0) == 299.82        # returns true
 ```
 """
-function fahrenheit_to_kelvin(fahrenheit, ndigits::Int = 2)
-    return round(
-        ((float(fahrenheit) - 32.0) * 5 / 9) + 273.15;
-        digits = ndigits,
-    )
+function fahrenheit_to_kelvin(fahrenheit::Real, ndigits::Integer = 2)
+    x = float(fahrenheit)
+    offset = convert(typeof(x), 27315) / 100
+    return round((x - oftype(x, 32)) * 5 / 9 + offset; digits = ndigits)
 end
 
 """
 function kelvin_to_celsius(kelvin, ndigits::Int = 2)
 
-Converts kelvin to celsius and round to 2 decimal places
+Converts kelvin to celsius and rounds to `ndigits` decimal places
 
 # Example
 
@@ -96,14 +99,16 @@ kelvin_to_celsius(273.15) == 0.0         # returns true
 kelvin_to_celsius(300) == 26.85          # returns true
 ```
 """
-function kelvin_to_celsius(kelvin, ndigits::Int = 2)
-    return round(float(kelvin) - 273.15; digits = ndigits)
+function kelvin_to_celsius(kelvin::Real, ndigits::Integer = 2)
+    x = float(kelvin)
+    offset = convert(typeof(x), 27315) / 100
+    return round(x - offset; digits = ndigits)
 end
 
 """
 function kelvin_to_fahrenheit(kelvin, ndigits::Int = 2)
 
-Converts kelvin to fahrenheit and round to 2 decimal places
+Converts kelvin to fahrenheit and rounds to `ndigits` decimal places
 
 # Example
 
@@ -114,6 +119,8 @@ kelvin_to_fahrenheit(273.15) == 32.0        # returns true
 kelvin_to_fahrenheit(300) == 80.33          # returns true
 ```
 """
-function kelvin_to_fahrenheit(kelvin, ndigits::Int = 2)
-    return round(((float(kelvin) - 273.15) * 1.8) + 32.0; digits = ndigits)
+function kelvin_to_fahrenheit(kelvin::Real, ndigits::Integer = 2)
+    x = float(kelvin)
+    offset = convert(typeof(x), 27315) / 100
+    return round((x - offset) * 9 / 5 + oftype(x, 32); digits = ndigits)
 end

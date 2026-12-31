@@ -14,10 +14,32 @@ Contribution by: [Aru Bhardwaj](https://github.com/arubhardwaj)
 """
 
 function pearson_correlation(x, y)
-    mean_x = sum(x) / length(x)
-    mean_y = sum(y) / length(y)
-    XY = (x .- mean_x) .* (y .- mean_y)
-    XXs = sum((x .- mean_x) .* (x .- mean_x))
-    YYs = sum((y .- mean_y) .* (y .- mean_y))
-    return (sum(XY) / (sqrt(XXs .* YYs)))
+    n = length(x)
+    if n != length(y)
+        throw(
+            DimensionMismatch(
+                "inputs must have equal length (got $n and $(length(y)))",
+            ),
+        )
+    end
+    n == 0 && return NaN
+
+    mean_x = sum(x) / n
+    mean_y = sum(y) / n
+    xy = zero(promote_type(typeof(mean_x), typeof(mean_y)))
+    xx = zero(real(mean_x))
+    yy = zero(real(mean_y))
+    for (xi, yi) in zip(x, y)
+        dx = xi - mean_x
+        dy = yi - mean_y
+        xy += conj(dx) * dy
+        xx += abs2(dx)
+        yy += abs2(dy)
+    end
+    denom = sqrt(xx) * sqrt(yy)
+    r = xy / denom
+    if r isa Real && !isnan(r)
+        return clamp(r, -one(r), one(r))
+    end
+    return r
 end

@@ -21,15 +21,26 @@ problem_003(-1)             # throws DomainError
 
 Contributed by: [Praneeth Jain](https://www.github.com/PraneethJain)
 """
-function problem_003(number::Number)
-    number <= 1 && throw(DomainError("Number must be integer greater than 1"))
-    prime_factor::Int64 = 2
-    while prime_factor < number
-        if number % prime_factor == 0
-            number ÷= prime_factor
-        else
-            prime_factor += 1
+function problem_003(number::T) where {T<:Integer}
+    number <= 1 &&
+        throw(DomainError(number, "Number must be integer greater than 1"))
+    n = number
+    last_factor = one(T)
+    if iseven(n)
+        last_factor = T(2)
+        while iseven(n)
+            n >>= 1
         end
     end
-    return prime_factor
+    f = T(3)
+    while f <= n ÷ f
+        if n % f == 0
+            last_factor = f
+            while n % f == 0
+                n ÷= f
+            end
+        end
+        f += 2
+    end
+    return n > 1 ? n : last_factor
 end

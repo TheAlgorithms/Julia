@@ -23,36 +23,41 @@ https://cp-algorithms.com/sequences/longest_increasing_subsequence.html
 - [Igor Malheiros](https://github.com/igormalheiros)
 """
 
-function lis(arr::Array{T}, ::Val{:dp}) where {T<:Integer}
+function lis(arr::AbstractVector{T}, ::Val{:dp}) where {T}
+    Base.require_one_based_indexing(arr)
     len = length(arr)
+    len == 0 && return T[]
+
     memo = ones(Int, len)
     p = zeros(Int, len)
-
-    lis_arr = T[]
-
-    len == 0 && return lis_arr # if arr is empty
 
     lis_value = 1
     lis_pos = 1
 
-    for i in 2:len
-        for j in 1:i
-            if arr[j] < arr[i] && memo[i] < memo[j] + 1
-                memo[i] = memo[j] + 1
-                p[i] = j
+    @inbounds begin
+        for i in 2:len
+            ai = arr[i]
+            best_len = 1
+            best_prev = 0
+            for j in 1:(i-1)
+                if arr[j] < ai && memo[j] + 1 > best_len
+                    best_len = memo[j] + 1
+                    best_prev = j
+                end
+            end
+            memo[i] = best_len
+            p[i] = best_prev
+            if best_len > lis_value
+                lis_value = best_len
+                lis_pos = i
             end
         end
-        # Updates the longest increasing value and position
-        if memo[i] > lis_value
-            lis_value = memo[i]
-            lis_pos = i
-        end
-    end
 
-    # Restoring
-    while lis_pos != 0
-        pushfirst!(lis_arr, arr[lis_pos])
-        lis_pos = p[lis_pos]
+        lis_arr = Vector{T}(undef, lis_value)
+        for k in lis_value:-1:1
+            lis_arr[k] = arr[lis_pos]
+            lis_pos = p[lis_pos]
+        end
     end
 
     return lis_arr

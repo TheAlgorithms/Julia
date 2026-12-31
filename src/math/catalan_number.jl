@@ -19,8 +19,8 @@ catalan(-1) # throws DomainError
 
 Contributed by: [Praneeth Jain](https://www.github.com/PraneethJain)
 """
-function catalan(n::Int)
-    n < 0 && throw(DomainError("Only defined for non-negative n"))
-    n = big(n)
-    return factorial(2n) ÷ (factorial(n)^2 * (n + 1))
+function catalan(n::Integer)
+    n < 0 && throw(DomainError(n, "Only defined for non-negative n"))
+    nb = big(n)
+    return binomial(2 * nb, nb) ÷ (nb + 1)
 end

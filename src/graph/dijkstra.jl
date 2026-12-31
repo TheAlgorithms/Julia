@@ -44,15 +44,18 @@ v | dist | path
 
 Contributed By: [Gabriel Soares](https://github.com/gosoares)
 """
-function dijkstra(graph::Vector{Vector{Tuple{Int,Int}}}, source::Int)
-    # V = {1, 2, ..., length(graph)}: set of vertices
-    # A = {(i, j): i and j are adjacents; i,j in V}: set of arcs
-    # graph[i] = {(j, distance[i to j]): (i, j) in A}: adjacency list
-
+function dijkstra(
+    graph::AbstractVector{<:AbstractVector{Tuple{Int,Int}}},
+    source::Int = 1,
+)
+    n = length(graph)
+    if source < 1 || source > n
+        throw(BoundsError(graph, source))
+    end
     # distance[j] min distance from source to j
-    distance::Vector{Int} = fill(typemax(Int), length(graph))
-    prev::Vector{Int} = fill(-1, length(graph))
-    visited::Vector{Bool} = falses(length(graph))
+    distance = fill(typemax(Int), n)
+    prev = fill(-1, n)
+    visited = fill(false, n)
     pq = MinHeap{Tuple{Int,Int}}() # (distance, vertex) | priority queue
 
     distance[source] = 0
@@ -66,16 +69,24 @@ function dijkstra(graph::Vector{Vector{Tuple{Int,Int}}}, source::Int)
         visited[v] = true
 
         for (u, dvu) in graph[v] # dvu: distance from v to u
-            # check if u can be reached through v with a smaller distance than the current
-            if !visited[u] && dv + dvu < distance[u]
-                distance[u] = dv + dvu
+            if dvu < 0
+                throw(
+                    ArgumentError(
+                        "Dijkstra requires non-negative edge weights, got $dvu",
+                    ),
+                )
+            end
+            # Overflow-safe check equivalent to dv + dvu < distance[u]
+            if !visited[u] && dvu < distance[u] && dv < distance[u] - dvu
+                new_dist = dv + dvu
+                distance[u] = new_dist
                 prev[u] = v
-                push!(pq, (distance[u], u))
+                push!(pq, (new_dist, u))
             end
         end
     end
 
-    replace!(distance, typemax(Int) => -1) # distance[v] = -1 means that v is not reachable from source
+    replace!(distance, typemax(Int) => -1) # distance[v] = -1 means unreachable
     return distance, prev
 end
 
@@ -87,7 +98,7 @@ Given a solution `tree` from the [`dijkstra`](@ref) algorithm, extract the path 
 
 # Arguments:
 - `tree`: solution tree from the [`dijkstra`](@ref) algorithm
-- `dest`: path's destionation vertex
+- `dest`: path's destination vertex
 """
 function get_dijkstra_path(tree::Vector{Int}, dest::Int)
     path = Int[]

@@ -15,21 +15,16 @@ Contributed By:- [Ashwani Rathee](https://github.com/ashwani-rathee) and [Rratic
 """
 function factorial_iterative(n::Integer)
     if n < 0
-        throw(
-            error(
-                "factorial_iterative() only accepts non-negative integral values",
-            ),
-        )
+        error("factorial_iterative() only accepts non-negative integral values")
     end
-    if n == 0 || n == 1
-        return one(BigInt) # keep same result type
-    else
-        factorial = one(BigInt)
-        for i in 1:n
-            factorial *= i
+    if n <= 20
+        res = Int64(1)
+        for i in 2:Int64(n)
+            res *= i
         end
-        return factorial
+        return BigInt(res)
     end
+    return factorial(big(n))
 end
 
 """
@@ -46,16 +41,14 @@ factorial_recursive(5)      # returns 120
 
 Contributed By:- [Ashwani Rathee](https://github.com/ashwani-rathee) and [Rratic](https://github.com/Rratic)
 """
+function _factorial_recursive(n::Integer)::BigInt
+    n <= 1 && return one(BigInt)
+    return n * _factorial_recursive(n - 1)
+end
+
 function factorial_recursive(n::Integer)::BigInt
     if n < 0
-        throw(
-            error(
-                "factorial_recursive() only accepts non-negative integral values",
-            ),
-        )
+        error("factorial_recursive() only accepts non-negative integral values")
     end
-    if n == 0 || n == 1
-        return one(BigInt) # keep same result type
-    end
-    return n * factorial_recursive(n - 1)
+    return _factorial_recursive(n)
 end

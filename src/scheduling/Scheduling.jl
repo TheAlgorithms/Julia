@@ -6,8 +6,6 @@ export Scheduling
 """
 module Scheduling
 
-using TheAlgorithms
-
 export fcfs
 
 include("fcfs.jl")

@@ -1,9 +1,9 @@
 """
-    dfs(graph::Vector{Vector{Int}}, source::Int)
+    dfs(graph::AbstractVector{<:AbstractVector{Int}}, source::Int = 1)
 
-Depth-first search is an algorithm for traversing or searching tree or graph data structures. 
+Depth-first search is an algorithm for traversing or searching tree or graph data structures.
 The algorithm starts at a given vertex and explores as far as possible along each branch before backtracking.
-This implementation is for educational purposes only, so it simply prints out the vertices in the order that they were traversed.
+This implementation returns the vertices in the order that they were traversed (marking vertices visited when pushed).
 
 # Arguments:
 - `graph`: a directed, unweighted graph
@@ -34,27 +34,31 @@ dfs(graph, 6)
 
 Contributed by: [Yannick Brenning](https://github.com/ybrenning)
 """
-function dfs(graph::Vector{Vector{Int}}, source::Int = 1)
-    # Use a boolean "visited" array to avoid processing a vertex more than once
-    visited = [false for _ in 1:length(graph)]
-    result = Vector{Int}()
-
-    stack = Stack{Int}()
+function dfs(graph::AbstractVector{<:AbstractVector{Int}}, source::Int = 1)
+    n = length(graph)
+    if source < 1 || source > n
+        throw(BoundsError(graph, source))
+    end
+    visited = fill(false, n)
+    result = Vector{Int}(undef, n)
+    stack = Vector{Int}()
+    sizehint!(stack, n)
     push!(stack, source)
-
     visited[source] = true
+    res_len = 0
 
-    while length(stack) > 0
+    while !isempty(stack)
         curr_v = pop!(stack)
-        push!(result, curr_v)
+        res_len += 1
+        @inbounds result[res_len] = curr_v
 
-        # Add every unvisited target to the top of the stack
-        for i in 1:length(graph[curr_v])
-            if !visited[graph[curr_v][i]]
-                push!(stack, graph[curr_v][i])
-                visited[graph[curr_v][i]] = true
+        for next_v in graph[curr_v]
+            if !visited[next_v]
+                push!(stack, next_v)
+                visited[next_v] = true
             end
         end
     end
+    resize!(result, res_len)
     return result
 end

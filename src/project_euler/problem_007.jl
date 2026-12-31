@@ -23,12 +23,12 @@ Contributed by: [Praneeth Jain](https://www.github.com/PraneethJain)
 """
 function problem_007(n::Int)
     if n < 1
-        throw(DomainError("n must be a natural number"))
-    elseif 1 <= n <= 3
-        return Dict(1 => 2, 2 => 3, 3 => 5)[n]
+        throw(DomainError(n, "n must be a natural number"))
+    elseif n <= 3
+        return (2, 3, 5)[n]
     else
-        # The nth prime is always lower than n(log(n) + log(log(n)))
-        upper_limit = Base.ceil(Int, n * (log(n) + log(log(n))))
+        # For n >= 4, the nth prime is <= ceil(n * (log(n) + log(log(n))))
+        upper_limit = ceil(Int, n * (log(n) + log(log(n))))
         return eratosthenes(upper_limit)[n]
     end
 end

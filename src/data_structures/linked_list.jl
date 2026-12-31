@@ -45,10 +45,13 @@ end
 
 # Create root node of the list
 function create_list(n::Int = 0, val = missing)
+    if n < 0
+        throw(DomainError(n, "list length must be non-negative"))
+    end
     root_node = create_node("root") # Root node with value "root"
 
     current_node = root_node
-    for i in 1:n
+    for _ in 1:n
         new_node = create_node(val, missing)
         current_node.next = new_node
 
@@ -60,11 +63,18 @@ end
 
 # Add a new node to the list at the specified index
 function insert(list::Node, new_node::Node, index::Int = 1)
+    if index < 1
+        throw(BoundsError(list, index))
+    end
     current_node = get_node(list, index - 1)
+    if ismissing(current_node)
+        throw(BoundsError(list, index))
+    end
 
     next = current_node.next
     current_node.next = new_node
-    return new_node.next = next
+    new_node.next = next
+    return next
 end
 
 # Create a new node with value 'val' in the list at the specified index
@@ -90,7 +100,7 @@ function push_back(list::Node, val)
 end
 
 function return_as_array(list::Node)
-    arr = Array{Any}(missing, 0)
+    arr = Any[]
     node = list.next
 
     while !ismissing(node)
@@ -108,7 +118,13 @@ end
 
 # Remove an element at the specified index
 function remove(list::Node, index::Int)
+    if index < 1
+        throw(BoundsError(list, index))
+    end
     node_before = get_node(list, index - 1)
+    if ismissing(node_before) || ismissing(node_before.next)
+        throw(BoundsError(list, index))
+    end
     to_remove = node_before.next
     return node_before.next = to_remove.next
 end
@@ -118,24 +134,29 @@ function remove_all(list::Node, val)
     current_node = list
     while !ismissing(current_node.next)
         next_node = current_node.next
-        if next_node.val == val
+        if isequal(next_node.val, val)
             current_node.next = next_node.next
         else
             current_node = next_node
         end
     end
+    return list
 end
 
 # Remove the first element in the list with value 'val'
 function remove_first(list::Node, val)
     index = indexOf(list, val)
+    index == -1 && return missing
     return remove(list, index)
 end
 
 # Get a node at the specified index
 function get_node(list::Node, index::Int)
+    if index < 0
+        return missing
+    end
     current_node = list
-    for i in 1:index
+    for _ in 1:index
         if !ismissing(current_node)
             current_node = current_node.next
         else
@@ -147,6 +168,7 @@ end
 
 # Get a value from the node at the specified index
 function get(list::Node, index::Int)
+    index < 1 && return missing
     node = get_node(list, index)
     if !ismissing(node)
         return node.val
@@ -159,7 +181,7 @@ function indexOf(list::Node, val)
     current_node = list.next
     i = 1
     while !ismissing(current_node)
-        if current_node.val == val
+        if isequal(current_node.val, val)
             return i
         else
             current_node = current_node.next
@@ -170,7 +192,7 @@ function indexOf(list::Node, val)
 end
 
 # Return true if list is empty, false if it has elements
-function is_empty(list)
+function is_empty(list::Node)
     return ismissing(list.next)
 end
 

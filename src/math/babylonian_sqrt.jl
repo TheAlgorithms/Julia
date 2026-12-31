@@ -41,21 +41,31 @@ end
 # Contributed by:- [Anson Biggs](https://ansonbiggs.com) 
 """
 function bab_sqrt(S::Real; tolerance = 1e-6, guess = nothing)
+    if !(S >= 0)
+        throw(DomainError(S, "Input must be non-negative"))
+    end
+    if !(tolerance >= 0)
+        throw(DomainError(tolerance, "Tolerance must be non-negative"))
+    end
+    Sf = float(S)
+    iszero(Sf) && return zero(Sf)
 
-    # Can only calculate for positive numbers
-    if S < 0
-        throw(DomainError("Input must be greater than zero"))
+    xn = if guess === nothing
+        Sf / 2
+    else
+        g = abs(float(guess))
+        if iszero(g) || !isfinite(g)
+            throw(
+                DomainError(guess, "Initial guess must be finite and non-zero"),
+            )
+        end
+        convert(typeof(Sf), g)
     end
 
-    xn = guess
-    if xn === nothing
-        xn = S / 2
-    elseif xn < 0
-        xn = abs(xn)
-    end
-
-    while tolerance <= abs(xn^2 - S)
-        xn = (1 / 2) * (xn + S / xn)
+    while tolerance <= abs(xn^2 - Sf)
+        next_xn = (xn + Sf / xn) / 2
+        next_xn == xn && break
+        xn = next_xn
     end
     return xn
 end

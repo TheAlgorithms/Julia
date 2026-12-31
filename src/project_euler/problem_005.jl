@@ -21,10 +21,10 @@ problem_005(-1) # throws DomainError
 Contributed by: [Praneeth Jain](https://www.github.com/PraneethJain)
 """
 function problem_005(limit::Int)
-    limit <= 1 && throw(DomainError("Limit must be greater than 1"))
+    limit <= 1 && throw(DomainError(limit, "Limit must be greater than 1"))
     result = 1
-    for i in 1:limit
-        result *= i ÷ gcd(i, result)
+    for i in 2:limit
+        result = Base.checked_mul(result, i ÷ gcd(i, result))
     end
     return result
 end

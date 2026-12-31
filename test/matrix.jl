@@ -9,6 +9,8 @@ using TheAlgorithms.MatrixAlgo
         @test determinant(M1) == det(M1)
         @test round(determinant(M2), digits = 4) == round(det(M2), digits = 4)
         @test round(determinant(M3), digits = 4) == round(det(M3), digits = 4)
+        @test determinant([0 1; 1 0]) == -1.0
+        @test determinant([1 2 3; 2 4 6; 1 1 1]) == 0.0
 
         @test_throws DomainError determinant([1 2])
         @test_throws DomainError determinant([1 2; 3 4; 5 6])
@@ -41,6 +43,7 @@ using TheAlgorithms.MatrixAlgo
         b = [0; 1]
         @test rotation_matrix(theta) * a == [cos(theta); sin(theta)]
         @test rotation_matrix(theta) * b == [-sin(theta); cos(theta)]
+        @test eltype(rotation_matrix(Float32(theta))) === Float32
     end
 
     @testset "Matrix: Gauss-Jordan Elimination" begin
@@ -77,6 +80,12 @@ using TheAlgorithms.MatrixAlgo
         @test_throws AssertionError gauss_jordan(M3)
         @test isapprox(gauss_jordan(M4), R3, atol = 1e-5)
         @test isapprox(gauss_jordan(M5), R3, atol = 1e-5)
+        @test M5[1, 2] == 4.0
+        @test_throws AssertionError gauss_jordan([1 2 3; 4 5 6; 7 8 9])
+        @test isapprox(
+            gauss_jordan([1.0 0.0 1.0 0.0; 0.0 2.0 0.0 1.0]),
+            [1.0 0.0 1.0 0.0; 0.0 1.0 0.0 0.5],
+        )
         @test isapprox(
             gauss_jordan(M6),
             Float64[1 0 0; 0 1 0; -0 -0 1],

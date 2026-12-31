@@ -20,22 +20,25 @@ Time complexity of Jump Search is between Linear Search ( ( O(n) ) and Binary Se
 """
 function jump_search(
     arr::AbstractArray{T,1},
-    x::T,
-    jump::T = Int(ceil(sqrt(n))),
+    x::Real,
+    jump::Integer = max(1, ceil(Int, sqrt(length(arr)))),
 ) where {T<:Real}
-    n = size(arr)[1]
-    start = 1
-    final = jump
-    while (arr[final] <= x && final < n)
-        start = final
-        final = final + jump
-        if (final > n - 1)
-            final = n
+    step = Int(jump)
+    step < 1 && throw(ArgumentError("jump size must be positive, got $jump"))
+    n = length(arr)
+    n == 0 && return -1
+    @inbounds begin
+        x < arr[1] && return -1
+        start = 1
+        final = min(step, n)
+        while arr[final] < x && final < n
+            start = final
+            final = final > n - step ? n : final + step
         end
-    end
-    for i in start:final
-        if (arr[i] == x)
-            return i
+        for i in start:final
+            if arr[i] == x
+                return i
+            end
         end
     end
     return -1

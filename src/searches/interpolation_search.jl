@@ -38,21 +38,34 @@ Time Complexity: O(log2(log2 n))
 """
 function interpolation_search(
     arr::AbstractArray{T,1},
-    l::T,
-    r::T,
-    x::T,
+    l::Integer,
+    r::Integer,
+    x::Real,
 ) where {T<:Real}
-    n = size(arr)[1]
-    if (r >= l && x >= arr[l] && x <= arr[r])
-        mid = Int(ceil(l + (((x - arr[l]) * (r - l)) / (arr[r] - arr[l]))))
-        if (arr[mid] == x)
-            return mid
-        elseif (arr[mid] > x)
-            interpolation_search(arr, l, mid - 1, x)
-        else
-            interpolation_search(arr, mid + 1, r, x)
+    lo = Int(l)
+    hi = Int(r)
+    xf = float(x)
+    @inbounds while lo <= hi
+        lo_val = arr[lo]
+        hi_val = arr[hi]
+        if x < lo_val || x > hi_val
+            return -1
         end
-    else
-        return -1
+        if lo_val == hi_val
+            return lo_val == x ? lo : -1
+        end
+        lo_f = float(lo_val)
+        hi_f = float(hi_val)
+        ratio = (xf - lo_f) / (hi_f - lo_f)
+        mid = clamp(lo + floor(Int, ratio * (hi - lo)), lo, hi)
+        mid_val = arr[mid]
+        if mid_val == x
+            return mid
+        elseif mid_val > x
+            hi = mid - 1
+        else
+            lo = mid + 1
+        end
     end
+    return -1
 end

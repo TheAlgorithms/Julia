@@ -16,24 +16,20 @@ mode(["x", "x" , "y", "y", "z"])                       # returns ["x", "y"]
 Contributed By:- [Ashwani Rathee](https://github.com/ashwani-rathee)
 """
 function mode(nums)
-    dict = Dict() # nums => Number of repetitions
-    result = [] # Array of the modes so far
-    max = 0 # Max of repetitions so far
+    T = eltype(nums)
+    dict = Dict{T,Int}()
+    result = T[]
+    max_count = 0
 
-    for i in nums
-        # Add one to the dict[i] entry (create one if none)
-        if i in keys(dict)
-            dict[i] += 1
-        else
-            dict[i] = 1
-        end
-        # Result updated if no of repetitions of i >= max
-        if dict[i] >= max
-            if dict[i] > max
+    for item in nums
+        count = get(dict, item, 0) + 1
+        dict[item] = count
+        if count >= max_count
+            if count > max_count
                 empty!(result)
-                max += 1
+                max_count = count
             end
-            append!(result, [i])
+            push!(result, item)
         end
     end
 

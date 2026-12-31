@@ -23,12 +23,91 @@ problem_008("12345", 6)     # throws DomainError
 
 Contributed by: [Praneeth Jain](https://www.github.com/PraneethJain)
 """
-function problem_008(num_str::String, n::Int)
-    n > length(num_str) &&
-        throw(DomainError("n can't be bigger than length of num_str"))
+function problem_008(num_str::AbstractString, n::Int)
+    bytes = codeunits(num_str)
+    len = length(bytes)
+    if n < 1 || n > len
+        throw(
+            DomainError(
+                n,
+                "n must be between 1 and the number of digits ($len)",
+            ),
+        )
+    end
 
-    return maximum([
-        mapreduce(x -> parse(Int64, x), *, num_str[i:i+n-1]) for
-        i in 1:length(num_str)-n+1
-    ])
+    if n <= 19
+        # Sliding window in Int64 (9^19 fits in Int64)
+        win_prod = Int64(1)
+        zeros_in_win = 0
+        @inbounds for i in 1:n
+            b = bytes[i]
+            (0x30 <= b <= 0x39) ||
+                throw(ArgumentError("input must contain only ASCII digits"))
+            d = Int64(b - 0x30)
+            if d == 0
+                zeros_in_win += 1
+            else
+                win_prod *= d
+            end
+        end
+        max_prod = zeros_in_win == 0 ? win_prod : Int64(0)
+        @inbounds for i in (n+1):len
+            b_in = bytes[i]
+            (0x30 <= b_in <= 0x39) ||
+                throw(ArgumentError("input must contain only ASCII digits"))
+            d_in = Int64(b_in - 0x30)
+            if d_in == 0
+                zeros_in_win += 1
+            else
+                win_prod *= d_in
+            end
+            d_out = Int64(bytes[i-n] - 0x30)
+            if d_out == 0
+                zeros_in_win -= 1
+            else
+                win_prod ÷= d_out
+            end
+            if zeros_in_win == 0 && win_prod > max_prod
+                max_prod = win_prod
+            end
+        end
+        return max_prod
+    end
+
+    # Use BigInt sliding window when 9^n can exceed Int64
+    win_prod_big = one(BigInt)
+    zeros_in_win = 0
+    @inbounds for i in 1:n
+        b = bytes[i]
+        (0x30 <= b <= 0x39) ||
+            throw(ArgumentError("input must contain only ASCII digits"))
+        d = Int(b - 0x30)
+        if d == 0
+            zeros_in_win += 1
+        else
+            win_prod_big *= d
+        end
+    end
+    max_prod_big = zeros_in_win == 0 ? copy(win_prod_big) : zero(BigInt)
+    @inbounds for i in (n+1):len
+        b_in = bytes[i]
+        (0x30 <= b_in <= 0x39) ||
+            throw(ArgumentError("input must contain only ASCII digits"))
+        d_in = Int(b_in - 0x30)
+        if d_in == 0
+            zeros_in_win += 1
+        else
+            win_prod_big *= d_in
+        end
+        d_out = Int(bytes[i-n] - 0x30)
+        if d_out == 0
+            zeros_in_win -= 1
+        else
+            win_prod_big ÷= d_out
+        end
+        if zeros_in_win == 0 && win_prod_big > max_prod_big
+            max_prod_big = copy(win_prod_big)
+        end
+    end
+    return max_prod_big
 end

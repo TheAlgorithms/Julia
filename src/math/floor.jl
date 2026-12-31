@@ -15,4 +15,7 @@ floor(-1.7) # returns -2.0
 
 Contributed By:- [Ashwani Rathee](https://github.com/ashwani-rathee)
 """
-floor(x) = x - trunc(x) >= 0 ? trunc(x) : trunc(x) - 1
+function floor(x::Real)
+    t = trunc(x)
+    return x - t >= 0 ? t : t - one(t)
+end

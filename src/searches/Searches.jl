@@ -6,8 +6,6 @@ export Searches
 """
 module Searches
 
-using TheAlgorithms
-
 export binary_search
 export exponential_search
 export interpolation_search

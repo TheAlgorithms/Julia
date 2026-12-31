@@ -43,23 +43,45 @@ partitions_recursive(-1)     # returns DomainError
 function partitions_recursive(n::N)::BigInt where {N<:Integer}
     n < 0 && throw(
         DomainError(
-            "partitions_recursive() only accepts positive integral values",
+            n,
+            "partitions_recursive() only accepts non-negative integral values",
         ),
     )
-    if n == 0
-        return one(BigInt)
+    n == 0 && return one(BigInt)
+    ni = Int(n)
+    # Euler's pentagonal number theorem: O(n * sqrt(n)) exact BigInt partitions
+    p = Vector{BigInt}(undef, ni + 1)
+    @inbounds begin
+        p[1] = one(BigInt) # p(0) = 1
+        for m in 1:ni
+            acc = zero(BigInt)
+            k = 1
+            while true
+                g1 = (k * (3 * k - 1)) >> 1
+                g1 > m && break
+                sign = isodd(k) ? 1 : -1
+                acc += sign * p[m-g1+1]
+                g2 = g1 + k
+                if g2 <= m
+                    acc += sign * p[m-g2+1]
+                end
+                k += 1
+            end
+            p[m+1] = acc
+        end
+        return p[ni+1]
     end
-    k = collect(1:n)
-    return sum(partitions_k_parts.(n, k))
 end
 
-function partitions_k_parts(n, k)
-    n < 0 ||
-        k < 0 && throw(
+function partitions_k_parts(n::Integer, k::Integer)::BigInt
+    if n < 0 || k < 0
+        throw(
             DomainError(
-                "partitions_k_parts() only accepts positive integral values",
+                (n, k),
+                "partitions_k_parts() only accepts non-negative integral values",
             ),
         )
+    end
     if (n == 0 && k == 0) || (n > 0 && k == 1) || n == k
         return one(BigInt)
     elseif k == 0 || k > n

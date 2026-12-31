@@ -25,12 +25,26 @@ julia> prefix_sum([0.0, 10.0, π])
  13.141592653589793
 ```
 """
-function prefix_sum(arr::Vector{T}) where {T<:Number}
-    pre = T[]
-    preans = zero(T)
-    for i in arr
-        preans += i
-        push!(pre, preans)
+function prefix_sum(arr::AbstractVector{T}) where {T<:Number}
+    if !isconcretetype(T)
+        return cumsum(arr)
+    end
+    n = length(arr)
+    S = typeof(zero(T) + zero(T))
+    pre = Vector{S}(undef, n)
+    n == 0 && return pre
+
+    @inbounds begin
+        idx = eachindex(arr)
+        it = iterate(idx)
+        first_i, state = it
+        preans = convert(S, arr[first_i])
+        pre[1] = preans
+        for k in 2:n
+            i, state = iterate(idx, state)
+            preans += arr[i]
+            pre[k] = preans
+        end
     end
     return pre
 end

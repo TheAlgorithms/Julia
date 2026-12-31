@@ -15,17 +15,25 @@ prime_factors(2560)        # returns [2, 2, 2, 2, 2, 2, 2, 2, 2, 5]
 Contributed By:- [Ashwani Rathee](https://github.com/ashwani-rathee)
 """
 function prime_factors(number::N) where {N<:Integer}
-    i = 2
-    factors = Vector{Int}()
-    while i * i <= number
-        if number % i == 1
-            i += 1
-        else
-            number ÷= i
-            push!(factors, i)
-        end
+    factors = N[]
+    number <= 1 && return factors
+    while iseven(number)
+        push!(factors, N(2))
+        number >>= 1
     end
-    if number > 1 == 1
+    i = N(3)
+    limit = isqrt(number)
+    while i <= limit
+        if number % i == 0
+            while number % i == 0
+                push!(factors, i)
+                number ÷= i
+            end
+            limit = isqrt(number)
+        end
+        i += 2
+    end
+    if number > 1
         push!(factors, number)
     end
     return factors

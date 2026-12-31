@@ -19,6 +19,9 @@ using TheAlgorithms.DataStructure
             @test ch(tree, 1, true) == 3
             @test tree.val[left(tree)] == 50
             @test height(tree) == 2
+            stree = BinaryTree{String}(3, "root")
+            @test insert!(stree, 1, "left") == true
+            @test_throws ArgumentError insert!(stree, 1, "dup", false)
         end
 
         @testset "BinaryHeap: MinHeap" begin
@@ -48,6 +51,9 @@ using TheAlgorithms.DataStructure
             @test pop!(h) == -10
             @test pop!(h) == -20
             @test_throws ArgumentError pop!(h)
+            hf = MinHeap{Float64}()
+            @test push!(hf, 1, 2.5) === hf
+            @test pop!(hf) == 1.0
         end
 
         @testset "DisjointSet: DisjointSet" begin
@@ -59,6 +65,7 @@ using TheAlgorithms.DataStructure
             @test find(set, 2) == 1
             merge!(set, 5, 4)
             @test find(set, 5) == find(set, 2)
+            @test_throws DomainError DisjointSet(-1)
         end
 
         @testset "LinkedList" begin
@@ -82,6 +89,14 @@ using TheAlgorithms.DataStructure
 
             LinkedList.remove_first(list, 7)
             @test LinkedList.return_as_array(list) == [5, 7]
+            @test ismissing(LinkedList.remove_first(list, 999))
+            @test LinkedList.return_as_array(list) == [5, 7]
+            @test ismissing(LinkedList.get(list, 0))
+            @test_throws BoundsError LinkedList.remove(list, 0)
+            mlist = LinkedList.create_list(2)
+            @test LinkedList.indexOf(mlist, missing) == 1
+            LinkedList.remove_all(mlist, missing)
+            @test LinkedList.is_empty(mlist)
 
             @test ismissing(LinkedList.get(list, 3)) == true
             @test ismissing(LinkedList.get_node(list, 4)) == true
@@ -107,6 +122,15 @@ using TheAlgorithms.DataStructure
             FenwickTree.change(tree, 6, -3)
 
             @test FenwickTree.get_sum(tree, 5, 7) == 8
+
+            arr[7] += 4
+            FenwickTree.change(tree, 7, 4)
+            @test FenwickTree.get_sum(tree, 5, 7) == 12
+            @test_throws BoundsError FenwickTree.change(tree, 0, 1)
+            @test_throws ArgumentError FenwickTree.get_sum(tree, 4, 2)
+            ft = FenwickTree.create_tree([1.5, 2.5, 3.0])
+            FenwickTree.change(ft, 3, 0.5)
+            @test FenwickTree.get_sum(ft, 3) == 7.5
         end
     end
 end

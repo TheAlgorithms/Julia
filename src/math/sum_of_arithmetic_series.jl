@@ -19,7 +19,8 @@ sum_ap(1, 10, 100)  # returns 49600.0
 Contributed By:- [Ashwani Rathee](https://github.com/ashwani-rathee)
 """
 function sum_ap(first_term, diff, num_terms)
-    #formula for sum of the ap series
-    sum = (num_terms / 2) * (2 * first_term + (num_terms - 1) * diff)
-    return sum
+    num_terms < 0 &&
+        throw(DomainError(num_terms, "num_terms must be non-negative"))
+    nf = float(num_terms)
+    return nf * (float(first_term) + (nf - 1) * (float(diff) / 2))
 end

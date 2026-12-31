@@ -34,34 +34,61 @@ Int64[]
 # Contributors:
 - [Gabriel Soares](https://github.com/gosoares)
 """
-function coin_change(coins::Vector{Int}, amount::Int)
+function coin_change(coins::AbstractVector{Int}, amount::Int)
+    if amount < 0
+        return -1, Int[]
+    end
+    if amount == 0
+        return 0, Int[]
+    end
+    if isempty(coins)
+        return -1, Int[]
+    end
+
+    g = 0
+    for coin in coins
+        if coin <= 0
+            throw(ArgumentError("coin values must be positive, got $coin"))
+        end
+        g = gcd(g, coin)
+    end
+    if amount % g != 0
+        return -1, Int[]
+    end
+
+    scaled_amount = amount ÷ g
+    scaled_coins = g == 1 ? unique(coins) : unique(c ÷ g for c in coins)
+
     _INF = typemax(Int) - 1
-    # S[v]: minimum number of coins that sums to `v-1`, `_INF` meaning its not possible
-    S::Vector{Int} = fill(_INF, amount + 1)
+    # S[v]: minimum number of coins that sums to `v-1`, `_INF` meaning impossible
+    S = fill(_INF, scaled_amount + 1)
     # L[v]: last coin used to sum to `v-1`
-    L = Vector{Int}(undef, amount + 1)
+    L = Vector{Int}(undef, scaled_amount + 1)
 
-    S[1] = 0 # 0 coins are used to sum to 0
-    for value in 1:amount
-        v = value + 1 # index for the vectors
-        for coin in coins
-            coin > value && continue
-
-            if (1 + S[v-coin] < S[v])
-                S[v] = 1 + S[v-coin]
-                L[v] = coin
+    @inbounds begin
+        S[1] = 0 # 0 coins are used to sum to 0
+        for coin in scaled_coins
+            coin > scaled_amount && continue
+            for v in (coin+1):(scaled_amount+1)
+                prev = S[v-coin]
+                if prev != _INF && prev + 1 < S[v]
+                    S[v] = prev + 1
+                    L[v] = coin
+                end
             end
+        end
+
+        n_coins = S[end]
+        n_coins == _INF && return -1, Int[]
+
+        coins_used = Vector{Int}(undef, n_coins)
+        v = scaled_amount + 1
+        for k in 1:n_coins
+            c = L[v]
+            coins_used[k] = c * g
+            v -= c
         end
     end
 
-    S[end] == _INF && return -1, Int[] # not possible to sum to `amount` with these coins
-
-    coins_used = Int[]
-    v = lastindex(L)
-    while v > 1
-        push!(coins_used, L[v])
-        v -= L[v]
-    end
-
-    return S[end], coins_used
+    return n_coins, coins_used
 end

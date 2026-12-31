@@ -24,10 +24,19 @@ sum_gp(1, -2, 10)   # -341.0
 Contributed By:- [Ashwani Rathee](https://github.com/ashwani-rathee)
 """
 function sum_gp(first_term, ratio, num_terms)
-    # case where ratio is 1
+    num_terms < 0 &&
+        throw(DomainError(num_terms, "num_terms must be non-negative"))
     if ratio == 1
         return num_terms * first_term
     end
-    # ormula for finding sum of n terms of a geometric progression
-    return (first_term / (1 - ratio)) * (1 - ratio^num_terms)
+    r = float(ratio)
+    a = float(first_term)
+    if num_terms == 0
+        return zero(a * r)
+    end
+    # Avoid catastrophic cancellation when ratio is very close to 1
+    if r > 0 && abs(r - 1) < 1e-4
+        return a * (-expm1(num_terms * log1p(r - 1)) / (r - 1))
+    end
+    return (a / (1 - r)) * (1 - r^num_terms)
 end

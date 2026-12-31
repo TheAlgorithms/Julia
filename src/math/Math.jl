@@ -6,8 +6,6 @@ export Math
 """
 module Math
 
-using TheAlgorithms
-
 export abs_max
 export abs_min
 export abs_val
@@ -60,8 +58,6 @@ export perfect_cube
 export perfect_number
 export perfect_square
 export permutation
-export prime_check
-export prime_factors
 export riemann_integration
 export runge_kutta_integration
 export simpsons_integration
@@ -95,7 +91,7 @@ include("average_mode.jl")
 include("babylonian_sqrt.jl")
 include("binary_length.jl")
 include("catalan_number.jl")
-include("ceil.jl") # needed by average_median
+include("ceil.jl")
 include("collatz_sequence.jl")
 include("combination.jl")
 include("divisors.jl")

@@ -1,15 +1,14 @@
-function bubble_sort!(array::Vector{T}) where {T}
-    for i in 1:length(array)
-        flag = false
-        for j in 1:(length(array)-i)
+function bubble_sort!(array::AbstractVector{T}) where {T}
+    n = length(array)
+    @inbounds while n > 1
+        last_swap = 0
+        for j in 1:(n-1)
             if array[j] > array[j+1]
                 array[j], array[j+1] = array[j+1], array[j]
-                flag = true
+                last_swap = j
             end
         end
-
-        if !flag
-            return nothing
-        end
+        n = last_swap
     end
+    return nothing
 end

@@ -18,13 +18,24 @@ is_mersenne_prime(8191)  # returns true
 
 Contributed by [Praneeth Jain](https://www.github.com/PraneethJain)
 """
-function is_mersenne_prime(n::Int)
-    num = n
-    n += 1
-    while n % 2 == 0
-        n /= 2
+function _lucas_lehmer(p::Int, m::Int)
+    p == 2 && return true
+    prime_check(p) || return false
+    s = Int128(4)
+    mw = Int128(m)
+    for _ in 1:(p-2)
+        s = (s * s - 2) % mw
     end
-    return n == 1 && prime_check(num)
+    return s == 0
+end
+
+function is_mersenne_prime(n::Int)
+    n > 1 || return false
+    u = unsigned(n)
+    # n is of the form 2^p - 1 iff u & (u + 1) == 0
+    (u & (u + one(u))) == 0 || return false
+    p = trailing_ones(u)
+    return _lucas_lehmer(p, n)
 end
 
 """
@@ -48,5 +59,15 @@ get_mersenne_primes(10000)  # returns [3, 7, 31, 127, 8191]
 Contributed by [Praneeth Jain](https://www.github.com/PraneethJain)
 """
 function get_mersenne_primes(limit::Int)
-    return [i for i in 1:limit if is_mersenne_prime(i)]
+    result = Int[]
+    limit < 3 && return result
+    max_p = Sys.WORD_SIZE - 1
+    for p in 2:max_p
+        m = Int((UInt(1) << p) - 1)
+        m > limit && break
+        if _lucas_lehmer(p, m)
+            push!(result, m)
+        end
+    end
+    return result
 end

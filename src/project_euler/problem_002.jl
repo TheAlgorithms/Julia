@@ -23,14 +23,19 @@ problem_002(-1)         # throws DomainError
 Contributed by: [Praneeth Jain](https://www.github.com/PraneethJain)
 """
 function problem_002(limit::Int)
-    limit <= 1 && throw(DomainError("limit must be integer greater than 1"))
-    a, b = 1, 2
+    limit <= 1 &&
+        throw(DomainError(limit, "limit must be integer greater than 1"))
+    # Even Fibonacci terms satisfy E_k = 4 * E_{k-1} + E_{k-2}
+    a, b = 2, 8
     even_fib_sum = 0
-    while b <= limit
-        if iseven(b)
+    while a <= limit
+        even_fib_sum += a
+        b > limit && break
+        if b > (typemax(Int) - a) ÷ 4
             even_fib_sum += b
+            break
         end
-        a, b = b, a + b
+        a, b = b, 4 * b + a
     end
     return even_fib_sum
 end

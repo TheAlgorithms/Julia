@@ -39,31 +39,46 @@ BucketSort!([3, 5, 2, 9]) # returns [2, 3, 5, 9]
 Contributed By:- [Ming Liang](https://github.com/DrakonDarquesse)
 """
 
-function bucket_sort!(arr::Vector{T}, l::Int = length(arr)) where {T}
-    if l == 0
-        return nothing
+function bucket_sort!(arr::AbstractVector{T}, l::Int = length(arr)) where {T}
+    l < 0 && throw(ArgumentError("number of buckets must be non-negative"))
+    l == 0 && return nothing
+    isempty(arr) && return arr
+
+    min_val, max_val = extrema(arr)
+    min_val == max_val && return arr
+
+    min_f = float(min_val)
+    max_f = float(max_val)
+    half_span = max_f / 2 - min_f / 2
+    if T <: AbstractFloat && any(isnan, arr)
+        throw(ArgumentError("cannot sort array containing NaN"))
+    end
+    buckets = [T[] for _ in 1:l]
+
+    @inbounds for x in arr
+        xf = float(x)
+        # Divide by 2 before subtracting to avoid Inf/Inf on extreme ranges
+        frac = (xf / 2 - min_f / 2) / half_span
+        idx = clamp(floor(Int, frac * l) + 1, 1, l)
+        push!(buckets[idx], x)
     end
 
-    max = maximum(arr)
-    min = minimum(arr)
-    r = (max - min + 1) / l
-    buckets = Array{T,1}[[] for a in 1:l]
-
-    for i in arr
-        push!(buckets[Base.floor(Int, (i - min) / r)+1], i)
-    end
-
-    for bucket in buckets
-        for i in 1:length(bucket)
+    pos = 1
+    @inbounds for bucket in buckets
+        blen = length(bucket)
+        for i in 2:blen
             val = bucket[i]
             idx = i
             while idx > 1 && val < bucket[idx-1]
                 bucket[idx] = bucket[idx-1]
-                idx = idx - 1
+                idx -= 1
             end
-
             bucket[idx] = val
         end
+        for val in bucket
+            arr[pos] = val
+            pos += 1
+        end
     end
-    return copy!(arr, vcat(buckets...))
+    return arr
 end

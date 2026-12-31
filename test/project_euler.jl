@@ -17,6 +17,7 @@ using TheAlgorithms.ProjectEuler
         @test problem_003(17) == 17
         @test problem_003(13195) == 29
         @test problem_003(Int64(600851475143)) == 6857
+        @test_throws MethodError problem_003(12.5)
         @test_throws DomainError problem_003(-1)
     end
 
@@ -38,6 +39,10 @@ using TheAlgorithms.ProjectEuler
 
     @testset "Project Euler: Problem 007" begin
         @test problem_007(1) == 2
+        @test problem_007(2) == 3
+        @test problem_007(3) == 5
+        @test problem_007(4) == 7
+        @test problem_007(5) == 11
         @test problem_007(6) == 13
         @test problem_007(10001) == 104743
         @test_throws DomainError problem_007(-1)
@@ -48,15 +53,18 @@ using TheAlgorithms.ProjectEuler
         @test problem_008("1234", 2) == 12
         @test problem_008(num_str, 4) == 5832
         @test problem_008(num_str, 13) == 23514624000
+        @test_throws DomainError problem_008("1234", 0)
         @test_throws DomainError problem_008("12345", 6)
     end
 
     @testset "Project Euler: Problem 009" begin
-        @test problem_009() == 31875000
+        @test problem_009() === 31875000
     end
 
     @testset "Project Euler: Problem 010" begin
         @test problem_010(1) == 0
+        @test problem_010(2) == 0
+        @test problem_010(7) == 10
         @test problem_010(10) == 17
         @test problem_010(2000000) == Int64(142913828922)
         @test_throws DomainError problem_010(-1)
@@ -86,6 +94,7 @@ using TheAlgorithms.ProjectEuler
 
     @testset "Project Euler: Problem 015" begin
         @test problem_015(2, 2) == 6
+        @test problem_015(1, 1) == 2
         @test problem_015(5, 3) == 56
         @test problem_015(20, 20) == 137846528820
         @test_throws DomainError problem_015(0, 5)
@@ -111,6 +120,9 @@ using TheAlgorithms.ProjectEuler
         @test problem_019(1901, 2000) == 171
         @test problem_019(1901, 2200) == 515
         @test problem_019(2020, 2023) == 6
+        @test problem_019(2022, 2022) == 1
+        @test problem_019(2023, 2023) == 2
+        @test TheAlgorithms.ProjectEuler.zeller_congruence(1, 1, 2901) == 6
         @test_throws DomainError problem_019(-1, 2023)
     end
 

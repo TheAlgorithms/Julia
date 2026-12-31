@@ -23,10 +23,17 @@ problem_012(-1)         # throws DomainError
 Contributed by: [Praneeth Jain](https://www.github.com/PraneethJain)
 """
 function problem_012(n::Int)
-    n < 1 && throw(DomainError("n must be a natural number"))
+    n < 1 && throw(DomainError(n, "n must be a natural number"))
+    # Since gcd(i, i + 1) == 1, d(i*(i+1)/2) factors into two smaller counts
     i = 1
-    while num_divisors(i * (i + 1) ÷ 2) <= n
+    prev_d = 1 # num_divisors(1)
+    while true
+        next_val = iseven(i + 1) ? (i + 1) ÷ 2 : i + 1
+        next_d = num_divisors(next_val)
+        if prev_d * next_d > n
+            return iseven(i) ? (i ÷ 2) * (i + 1) : i * ((i + 1) ÷ 2)
+        end
+        prev_d = next_d
         i += 1
     end
-    return i * (i + 1) ÷ 2
 end

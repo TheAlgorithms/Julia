@@ -15,4 +15,7 @@ ceil(-1.5)  #returns -1.0
 
 Contributed By:- [Ashwani Rathee](https://github.com/ashwani-rathee)
 """
-ceil(x) = x - trunc(x) <= 0 ? trunc(x) : trunc(x) + 1
+function ceil(x::Real)
+    t = trunc(x)
+    return x - t <= 0 ? t : t + one(t)
+end

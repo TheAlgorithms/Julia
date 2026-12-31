@@ -25,15 +25,14 @@ ExchangeSort(['5', '4', '3', '2', '1']) # returns ['1', '2', '3', '4', '5']
 Contributed By:- [Gervin Fung](https://github.com/GervinFung)
 """
 
-function exchange_sort!(arr::Vector{T}) where {T}
-    size = length(arr)
-    for i in 1:size
-        for j in i:size
-            if (arr[i] > arr[j])
-                temp = arr[j]
-                arr[j] = arr[i]
-                arr[i] = temp
+function exchange_sort!(arr::AbstractVector{T}) where {T}
+    n = length(arr)
+    @inbounds for i in 1:(n-1)
+        for j in (i+1):n
+            if arr[i] > arr[j]
+                arr[i], arr[j] = arr[j], arr[i]
             end
         end
     end
+    return nothing
 end
