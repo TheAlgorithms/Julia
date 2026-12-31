@@ -6,8 +6,6 @@ export StringAlgo
 """
 module StringAlgo
 
-using TheAlgorithms
-
 export contain_substring_with_kmp
 export ispangram
 export detect_anagrams

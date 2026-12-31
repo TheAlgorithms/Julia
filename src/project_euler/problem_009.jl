@@ -22,27 +22,25 @@ Contributed by: [Praneeth Jain](https://www.github.com/PraneethJain)
 """
 function problem_009()
     #=
-    By Euclid's method for generating pythagorean triples:
-    a = m^2 - n^2
-    b = 2mn
-    c = m^2 + n^2
-
-    a + b + c = 2m^2 + 2mn
-
-    Since a + b + c = 1000
-    2m^2 + 2mn = 1000
-    on simplifying,
-    n = 500/m - m
-    as n is an integer, m has to be a factor of 500
+    By Euclid's formula, a + b + c = 2*k*m*(m + n) = 1000, so k*m*(m + n) = 500
+    with m > n > 0 and k >= 1.
     =#
-    for m in divisors(500)
-        n = 500 / m - m
-        a = m^2 - n^2
-        b = 2m * n
-        c = m^2 + n^2
-
-        a <= 0 && continue
-
-        a + b + c == 1000 && return a * b * c
+    target = 500
+    for m in 2:isqrt(target)
+        for n in 1:(m-1)
+            denom = m * (m + n)
+            denom > target && break
+            if target % denom == 0
+                k = target ÷ denom
+                a = k * (m * m - n * n)
+                b = 2 * k * m * n
+                c = k * (m * m + n * n)
+                if a > b
+                    a, b = b, a
+                end
+                return a * b * c
+            end
+        end
     end
+    error("No Pythagorean triplet found")
 end

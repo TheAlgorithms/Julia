@@ -1,29 +1,48 @@
 function merge_sort!(
-    arr::Vector{T},
+    arr::AbstractVector{T},
     l::Int = 1,
     r::Int = length(arr),
-    temp::Vector{T} = Vector{T}(undef, r - l + 1),
+    temp::AbstractVector{T} = Vector{T}(undef, max(0, r - l + 1)),
 ) where {T}
-    if l >= r
-        return
+    l >= r && return nothing
+    if l < 1 || r > length(arr)
+        throw(BoundsError(arr, l:r))
     end
-    # split
-    mid = (l + r) >> 1
-    merge_sort!(arr, l, mid)
-    merge_sort!(arr, mid + 1, r)
-    # merge
-    l_pos = l # pos of the left part
-    r_pos = mid + 1 # pos of the right part
-    for t_pos in 1:r-l+1
-        if l_pos <= mid && (r_pos > r || arr[l_pos] < arr[r_pos])
+    if length(temp) < r - l + 1
+        throw(BoundsError(temp, 1:(r-l+1)))
+    end
+    # split (reuse single preallocated buffer across all recursive calls)
+    mid = l + ((r - l) >> 1)
+    merge_sort!(arr, l, mid, temp)
+    merge_sort!(arr, mid + 1, r, temp)
+
+    @inbounds begin
+        # Already sorted across boundary: skip merge completely
+        arr[mid] <= arr[mid+1] && return nothing
+
+        l_pos = l
+        r_pos = mid + 1
+        t_pos = 1
+        while l_pos <= mid && r_pos <= r
+            if arr[l_pos] <= arr[r_pos]
+                temp[t_pos] = arr[l_pos]
+                l_pos += 1
+            else
+                temp[t_pos] = arr[r_pos]
+                r_pos += 1
+            end
+            t_pos += 1
+        end
+        # Remaining right-half elements are already in their final positions
+        while l_pos <= mid
             temp[t_pos] = arr[l_pos]
             l_pos += 1
-        else
-            temp[t_pos] = arr[r_pos]
-            r_pos += 1
+            t_pos += 1
+        end
+        merged = t_pos - 1
+        for i in 1:merged
+            arr[l+i-1] = temp[i]
         end
     end
-    for i in l:r
-        arr[i] = temp[i-l+1]
-    end
+    return nothing
 end

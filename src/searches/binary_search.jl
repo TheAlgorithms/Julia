@@ -29,25 +29,25 @@ Implement keyword arguments by, lt and rev so that by specifies a transformation
 Contributed By:- [Soc Virnyl Estela](https://github.com/uncomfyhalomacro)
 """
 function binary_search(list, query; rev = false, lt = <, by = identity)
-    if issorted(list) || issorted(list; rev = true)
+    if issorted(list; rev = rev, lt = lt, by = by)
         low = !rev ? 1 : length(list)
         high = !rev ? length(list) : 1
-        middle(l, h) = round(Int, (l + h) // 2)
-        query = by(query)
+        key = by(query)
 
         while !rev ? low <= high : high <= low
-            mid = middle(low, high)
-            by(list[mid]) === query && return mid:mid
-            if lt(by(list[mid]), query)
+            mid = !rev ? low + ((high - low) >> 1) : high + ((low - high) >> 1)
+            val = by(list[mid])
+            if !lt(val, key) && !lt(key, val)
+                return mid:mid
+            elseif lt(val, key)
                 low = !rev ? mid + 1 : mid - 1
             else
                 high = !rev ? mid - 1 : mid + 1
             end
         end
         return !rev ? (low:high) : (high:low)
-
     else
-        throw(error("List not sorted, unable to search value"))
+        error("List not sorted, unable to search value")
     end
 end
 
@@ -61,20 +61,22 @@ Contributed By:- [Ash](https://github.com/ashwani-rathee)
 """
 function binary_search(
     arr::AbstractArray{T,1},
-    l::T,
-    r::T,
-    x::T,
+    l::Integer,
+    r::Integer,
+    x::Real,
 ) where {T<:Real}
-    if (r >= l)
-        mid = Int(ceil(l + (r - l) / 2))
-        if (arr[mid] == x)
+    lo = Int(l)
+    hi = Int(r)
+    @inbounds while lo <= hi
+        mid = lo + ((hi - lo) >> 1)
+        val = arr[mid]
+        if val == x
             return mid
-        elseif (arr[mid] > x)
-            binary_search(arr, l, mid - 1, x)
+        elseif val > x
+            hi = mid - 1
         else
-            binary_search(arr, mid + 1, r, x)
+            lo = mid + 1
         end
-    else
-        return -1
     end
+    return -1
 end

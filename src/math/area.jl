@@ -15,7 +15,7 @@ surfarea_cube(-1) # returns DomainError
 ```
 """
 function surfarea_cube(side)
-    if side < 0
+    if !(side >= 0)
         throw(
             DomainError(
                 side,
@@ -23,7 +23,7 @@ function surfarea_cube(side)
             ),
         )
     end
-    return 6(side^2)
+    return 6 * (side^2)
 end
 
 """
@@ -39,14 +39,19 @@ surfarea_cuboid(-5, -5, -5)  # returns DomainError
 ```
 """
 function surfarea_cuboid(length, width, height)
-    if (length < 0) || (width < 0) || (height < 0)
-        throw(DomainError("surfarea_cuboid() only accepts non-negative values"))
+    if !(length >= 0 && width >= 0 && height >= 0)
+        throw(
+            DomainError(
+                (length, width, height),
+                "surfarea_cuboid() only accepts non-negative values",
+            ),
+        )
     end
-    return 2((length * width) + (length * height) + (width * height))
+    return 2 * ((length * width) + (length * height) + (width * height))
 end
 
 """
-    surfarea_sphere(side)
+    surfarea_sphere(radius)
 
 Finds surface area of a sphere
 
@@ -59,7 +64,7 @@ surfarea_sphere(-1) # returns DomainError
 ```
 """
 function surfarea_sphere(radius)
-    if radius < 0
+    if !(radius >= 0)
         throw(
             DomainError(
                 radius,
@@ -67,7 +72,8 @@ function surfarea_sphere(radius)
             ),
         )
     end
-    return 4π * (radius^2)
+    r = float(radius)
+    return 4 * (convert(typeof(r), π) * r^2)
 end
 
 """
@@ -85,9 +91,12 @@ area_rectangle(-1,2)  # returns DomainError
 ```
 """
 function area_rectangle(length, width)
-    if length < 0 || width < 0
+    if !(length >= 0 && width >= 0)
         throw(
-            DomainError("area_rectangle() only works for non-negative values"),
+            DomainError(
+                (length, width),
+                "area_rectangle() only works for non-negative values",
+            ),
         )
     end
     return length * width
@@ -96,7 +105,7 @@ end
 """
     area_square(side)
 
-Finds area of the area_square
+Finds area of the square
 
 # Example
 
@@ -106,8 +115,13 @@ area_square(-1) # returns DomainError
 ```
 """
 function area_square(side)
-    if side < 0
-        throw(DomainError("area_square() only works for non-negative values"))
+    if !(side >= 0)
+        throw(
+            DomainError(
+                side,
+                "area_square() only works for non-negative values",
+            ),
+        )
     end
     return side^2
 end
@@ -127,10 +141,15 @@ area_triangle(-1,2)  # returns DomainError
 ```
 """
 function area_triangle(base, height)
-    if base < 0 || height < 0
-        throw(DomainError("area_triangle() only accepts non-negative values"))
+    if !(base >= 0 && height >= 0)
+        throw(
+            DomainError(
+                (base, height),
+                "area_triangle() only accepts non-negative values",
+            ),
+        )
     end
-    return (base * height) / 2
+    return (float(base) / 2) * height
 end
 
 """
@@ -148,25 +167,36 @@ area_heron_triangle(-1,2,1)  # returns DomainError
 ```
 """
 function area_heron_triangle(side1, side2, side3)
-    if side1 < 0 || side2 < 0 || side3 < 0
+    if !(side1 >= 0 && side2 >= 0 && side3 >= 0)
         throw(
             DomainError(
-                "area_triangle_three_sides() only accepts non-negative values",
+                (side1, side2, side3),
+                "area_heron_triangle() only accepts non-negative values",
             ),
         )
-    elseif side1 + side2 < side3 ||
-           side1 + side3 < side2 ||
-           side2 + side3 < side1
-        throw(DomainError("Given three sides do not form a triangle"))
     end
-    semi_perimeter = (side1 + side2 + side3) / 2
-    area = sqrt(
-        semi_perimeter *
-        (semi_perimeter - side1) *
-        (semi_perimeter - side2) *
-        (semi_perimeter - side3),
-    )
-    return area
+    # Sort so a >= b >= c and check triangle inequality without overflow
+    a, b, c = float(side1), float(side2), float(side3)
+    if a < b
+        a, b = b, a
+    end
+    if b < c
+        b, c = c, b
+    end
+    if a < b
+        a, b = b, a
+    end
+    if b < a - c
+        throw(
+            DomainError(
+                (side1, side2, side3),
+                "Given three sides do not form a triangle",
+            ),
+        )
+    end
+    # Kahan's numerically stable Heron formula
+    prod_val = (a + (b + c)) * (c - (a - b)) * (c + (a - b)) * (a + (b - c))
+    return sqrt(max(zero(prod_val), prod_val)) / 4
 end
 
 """
@@ -184,9 +214,10 @@ area_parallelogram(-1,2)  # returns DomainError
 ```
 """
 function area_parallelogram(base, height)
-    if base < 0 || height < 0
+    if !(base >= 0 && height >= 0)
         throw(
             DomainError(
+                (base, height),
                 "area_parallelogram() only accepts non-negative values",
             ),
         )
@@ -197,7 +228,7 @@ end
 """
 area_trapezium(base1,base2,height)
 
-Finds area of the traπzium
+Finds area of the trapezium
 
 # Example
 
@@ -213,10 +244,15 @@ area_trapezium(-1, 2, -3)   # returns DomainError
 ```
 """
 function area_trapezium(base1, base2, height)
-    if base1 < 0 || base2 < 0 || height < 0
-        throw(DomainError("area_trapezium() only accepts non-negative values"))
+    if !(base1 >= 0 && base2 >= 0 && height >= 0)
+        throw(
+            DomainError(
+                (base1, base2, height),
+                "area_trapezium() only accepts non-negative values",
+            ),
+        )
     end
-    return 1 / 2 * (base1 + base2) * height
+    return (float(base1) / 2 + float(base2) / 2) * height
 end
 
 """
@@ -232,10 +268,16 @@ area_circle(-1) # returns DomainError
 ```
 """
 function area_circle(radius)
-    if radius < 0
-        throw(DomainError("area_circle() only accepts non-negative values"))
+    if !(radius >= 0)
+        throw(
+            DomainError(
+                radius,
+                "area_circle() only accepts non-negative values",
+            ),
+        )
     end
-    return π * radius^2
+    r = float(radius)
+    return convert(typeof(r), π) * r^2
 end
 
 """
@@ -254,10 +296,16 @@ area_ellipse(-1, -2) # returns DomainError
 ```
 """
 function area_ellipse(radius_x, radius_y)
-    if radius_x < 0 || radius_y < 0
-        throw(DomainError("area_ellipse() only accepts non-negative values"))
+    if !(radius_x >= 0 && radius_y >= 0)
+        throw(
+            DomainError(
+                (radius_x, radius_y),
+                "area_ellipse() only accepts non-negative values",
+            ),
+        )
     end
-    return π * radius_x * radius_y
+    rx = float(radius_x)
+    return (convert(typeof(rx), π) * rx) * radius_y
 end
 
 """
@@ -275,10 +323,15 @@ area_rhombus(-1,2)  # returns DomainError
 ```
 """
 function area_rhombus(diagonal_1, diagonal_2)
-    if diagonal_1 < 0 || diagonal_2 < 0
-        throw(DomainError("area_rhombus() only accepts non-negative values"))
+    if !(diagonal_1 >= 0 && diagonal_2 >= 0)
+        throw(
+            DomainError(
+                (diagonal_1, diagonal_2),
+                "area_rhombus() only accepts non-negative values",
+            ),
+        )
     end
-    return 1 / 2 * diagonal_1 * diagonal_2
+    return (float(diagonal_1) / 2) * diagonal_2
 end
 
 """
@@ -324,13 +377,20 @@ area_regular_polygon(-12, -4) # returns DomainError
 ```
 """
 function area_regular_polygon(sides, side_len)
-    sides < 3 && throw(DomainError("A polygon should have at least 3 sides."))
-    (sides < 0 || side_len < 0) && throw(
-        DomainError(
-            "area_regular_polygon() only works for non-negative values",
-        ),
-    )
-    return sides * side_len^2 * cot(pi / sides) / 4
+    if !(sides >= 3)
+        throw(DomainError(sides, "A polygon should have at least 3 sides."))
+    end
+    if !(side_len >= 0)
+        throw(
+            DomainError(
+                side_len,
+                "area_regular_polygon() only works for non-negative values",
+            ),
+        )
+    end
+    s = float(side_len)
+    pi_t = convert(typeof(s), π)
+    return (sides * s^2) * cot(pi_t / sides) / 4
 end
 
 """
@@ -353,26 +413,51 @@ area_polygon([(6, 4.63), (5, 4.63)]) # returns DomainError
 """
 function area_polygon(coords::Matrix{T}) where {T<:Real}
     r, c = size(coords)
-    (~((c == 2 && r > 2) || (r == 2 && c > 2))) &&
-        throw(DomainError("A polygon should have at least 3 vertices"))
-
-    reshape(coords, (:, 2))
-    if ~(coords[1, :] == coords[end, :])
-        coords = vcat(coords, coords[1, :]') #to make a loop of the vertices
+    F = float(T)
+    if c == 2 && r >= 3
+        @inbounds begin
+            x0, y0 = F(coords[1, 1]), F(coords[1, 2])
+            res = zero(F)
+            px, py = zero(F), zero(F)
+            for i in 2:r
+                cx, cy = F(coords[i, 1]) - x0, F(coords[i, 2]) - y0
+                res += px * cy - cx * py
+                px, py = cx, cy
+            end
+            return abs(res) / 2
+        end
+    elseif r == 2 && c >= 3
+        @inbounds begin
+            x0, y0 = F(coords[1, 1]), F(coords[2, 1])
+            res = zero(F)
+            px, py = zero(F), zero(F)
+            for i in 2:c
+                cx, cy = F(coords[1, i]) - x0, F(coords[2, i]) - y0
+                res += px * cy - cx * py
+                px, py = cx, cy
+            end
+            return abs(res) / 2
+        end
+    else
+        throw(DomainError(coords, "A polygon should have at least 3 vertices"))
     end
-    return @views abs(sum(coords[1:end-1, :] .* (-coords[2:end, 2:-1:1]))) / 2
 end
 
-function area_polygon(coords::Vector{Tuple{T,N}}) where {T,N<:Real}
-    length(coords) < 3 &&
-        throw(DomainError("A polygon should have at least 3 vertices"))
-    if ~(first(coords) == last(coords))
-        push!(coords, first(coords)) #to make a loop of the vertices
+function area_polygon(coords::AbstractVector{Tuple{T,N}}) where {T<:Real,N<:Real}
+    n = length(coords)
+    if n < 3
+        throw(DomainError(coords, "A polygon should have at least 3 vertices"))
     end
-    res = 0
-    for i in 1:length(coords)-1
-        res =
-            res + coords[i][1] * coords[i+1][2] - coords[i+1][1] * coords[i][2]
+    F = float(promote_type(T, N))
+    @inbounds begin
+        x0, y0 = F(coords[1][1]), F(coords[1][2])
+        res = zero(F)
+        px, py = zero(F), zero(F)
+        for i in 2:n
+            cx, cy = F(coords[i][1]) - x0, F(coords[i][2]) - y0
+            res += px * cy - cx * py
+            px, py = cx, cy
+        end
+        return abs(res) / 2
     end
-    return abs(res) / 2
 end

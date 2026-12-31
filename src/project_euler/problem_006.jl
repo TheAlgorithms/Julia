@@ -26,8 +26,15 @@ problem_006(-1)     # throws DomainError
 Contributed by: [Praneeth Jain](https://www.github.com/PraneethJain)
 """
 function problem_006(n::Int)
-    n <= 0 && throw(DomainError("n must be a natural number"))
-    # Sum of squares of first n natural numbers is n*(n+1)*(2n+1)/6
-    # Square of sum of first n natural numbers is (n*(n+1)/2)^2
-    return (n * (n + 1) ÷ 2)^2 - (n * (n + 1) * (2n + 1) ÷ 6)
+    n <= 0 && throw(DomainError(n, "n must be a natural number"))
+    # Closed form: (n*(n+1)/2)^2 - n*(n+1)*(2n+1)/6
+    tri = iseven(n) ? Base.checked_mul(n ÷ 2, n + 1) :
+          Base.checked_mul(n, (n + 1) ÷ 2)
+    sq_of_sum = Base.checked_mul(tri, tri)
+    sum_of_sq = if tri % 3 == 0
+        Base.checked_mul(tri ÷ 3, Base.checked_add(Base.checked_mul(2, n), 1))
+    else
+        Base.checked_mul(tri, Base.checked_add(Base.checked_mul(2, n), 1) ÷ 3)
+    end
+    return sq_of_sum - sum_of_sq
 end

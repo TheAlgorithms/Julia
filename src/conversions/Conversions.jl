@@ -6,8 +6,6 @@ export Conversions
 """
 module Conversions
 
-using TheAlgorithms
-
 export celsius_to_fahrenheit
 export celsius_to_kelvin
 export fahrenheit_to_celsius

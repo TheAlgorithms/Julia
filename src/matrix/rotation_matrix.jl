@@ -5,11 +5,14 @@ For more info: https://en.wikipedia.org/wiki/Rotation_matrix
 This function takes the angle `theta` in radians as input and returns a 2D Matrix which will rotate the vector by angle `theta`.
 """
 function rotation_matrix(θ)
-    rot_mat = Matrix{Float64}(undef, 2, 2)
-    rot_mat[1, 1] = cos(θ)
-    rot_mat[1, 2] = -sin(θ)
-    rot_mat[2, 1] = sin(θ)
-    rot_mat[2, 2] = cos(θ)
-
+    s, c = sincos(θ)
+    T = float(typeof(θ))
+    rot_mat = Matrix{T}(undef, 2, 2)
+    @inbounds begin
+        rot_mat[1, 1] = c
+        rot_mat[1, 2] = -s
+        rot_mat[2, 1] = s
+        rot_mat[2, 2] = c
+    end
     return rot_mat
 end

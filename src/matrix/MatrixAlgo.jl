@@ -6,8 +6,6 @@ export MatrixAlgo
 """
 module MatrixAlgo
 
-using TheAlgorithms
-
 export determinant
 export gauss_jordan
 export lu_decompose

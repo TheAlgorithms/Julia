@@ -12,6 +12,8 @@ using TheAlgorithms.Searches
             @test binary_search(reversed_sample, 52; rev = true) == 5:5
             @test binary_search(reversed_sample, 602; rev = true) == 2:2
             @test binary_search(reversed_sample, 45; rev = true) == 6:5
+            @test binary_search([1, 2, 3], 2.0) == 2:2
+            @test_throws ErrorException binary_search(reversed_sample, 52)
             @test_throws ErrorException binary_search(unsorted_sample, 21)  # throws an error
         end
         @testset "binary_search - second method" begin
@@ -22,6 +24,7 @@ using TheAlgorithms.Searches
             @test binary_search(arr, 4, 7, 20) == 7
             @test binary_search(arr, 4, 7, 10) == -1
             @test binary_search(arr, 4, 7, 21) == -1
+            @test binary_search(Float64[1.0, 2.0, 3.0], 1, 3, 2.0) == 2
         end
     end
 
@@ -43,6 +46,8 @@ using TheAlgorithms.Searches
         @test exponential_search(arr, 20) == 7
         @test exponential_search(arr, 5) == -1
         @test exponential_search(arr, 100) == -1
+        @test exponential_search(Int[], 1) == -1
+        @test exponential_search(Float64[1.0, 2.5, 4.0], 2.5) == 2
     end
 
     @testset "Searches: Interpolation" begin
@@ -62,14 +67,20 @@ using TheAlgorithms.Searches
         @test interpolation_search(arr, l, r, 19) == -1
         @test interpolation_search(arr, l, r, 0) == -1
         @test interpolation_search(arr, l, r, 1000) == -1
+        @test interpolation_search([5, 5, 5], 1, 3, 5) == 1
+        @test interpolation_search(Float64[1.0, 2.0, 4.0], 1, 3, 2.0) == 2
     end
 
     @testset "Searches: Jump" begin
         arr = [1, 2, 3, 4, 13, 31]
+        @test jump_search(arr, 13) == 5
         @test jump_search(arr, 31, 1) == 6
         @test jump_search(arr, 13, 3) == 5
         @test jump_search(arr, 3, 5) == 3
         @test jump_search(arr, 1, 3) == 1
         @test jump_search(arr, 10000, 3) == -1
+        @test jump_search(arr, 2, 100) == 2
+        @test jump_search(Int[], 1) == -1
+        @test_throws ArgumentError jump_search(arr, 1, 0)
     end
 end

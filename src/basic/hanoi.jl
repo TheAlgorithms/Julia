@@ -27,25 +27,44 @@
 """
 
 module Hanoi
-function solveUtil(tower1, tower2, tower3, n::Int, solution::Array{Pair})
-    if n == 1
+function solveUtil(
+    tower1,
+    tower2,
+    tower3,
+    n::Int,
+    solution::AbstractVector{<:Pair},
+)
+    if n < 0
+        throw(DomainError(n, "number of disks must be non-negative"))
+    elseif n == 0
+        return solution
+    elseif n == 1
         push!(solution, tower1 => tower3) # There is only one ring, so just move it from tower1 to tower3
     else
         solveUtil(tower1, tower3, tower2, n - 1, solution) # Move n-1 rings from tower1 to tower2 to free the bottom ring
         push!(solution, tower1 => tower3) # Move the bottom ring from tower1 to tower3
         solveUtil(tower2, tower1, tower3, n - 1, solution) # Now move those n-1 rings from tower2 to tower3
     end
+    return solution
 end
 
 function solve(tower1, tower2, tower3, n::Int)
-    solution = Array{Pair}(undef, 0)
+    if n < 0
+        throw(DomainError(n, "number of disks must be non-negative"))
+    end
+    T = Base.promote_typejoin(typeof(tower1), typeof(tower2), typeof(tower3))
+    solution = Pair{T,T}[]
+    if 0 < n < Sys.WORD_SIZE - 1
+        sizehint!(solution, (1 << n) - 1)
+    end
     solveUtil(tower1, tower2, tower3, n, solution)
     return solution
 end
 
-function printSolution(solution::Array{Pair})
+function printSolution(solution::AbstractVector{<:Pair})
     for step in solution
         println(step)
     end
+    return nothing
 end
 end

@@ -25,19 +25,23 @@ julia> naive_pattern_search("Hello world!", "eggs")
 
 """
 
-function naive_pattern_search(text, pattern)
-    for index in 0:(length(text)-length(pattern)+1)
-        matches = 0
-        for character in eachindex(pattern)
-            if pattern[character] == text[index+character]
-                matches += 1
+function naive_pattern_search(text::AbstractString, pattern::AbstractString)
+    t_bytes = codeunits(text)
+    p_bytes = codeunits(pattern)
+    n = length(t_bytes)
+    m = length(p_bytes)
+    (m == 0 || m > n) && return "No matches found"
 
-                if matches == length(pattern)
-                    return string(pattern, " found at index: ", index)
-                end
-            else
+    @inbounds for index in 0:(n-m)
+        matched = true
+        for j in 1:m
+            if p_bytes[j] != t_bytes[index+j]
+                matched = false
                 break
             end
+        end
+        if matched
+            return string(pattern, " found at index: ", index)
         end
     end
     return "No matches found"

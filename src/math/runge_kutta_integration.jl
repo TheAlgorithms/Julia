@@ -59,27 +59,45 @@ julia> exp.([0.0, 0.1])
 - [E-W-Jones](https://github.com/E-W-Jones)
 """
 function runge_kutta_integration(
-    f::Function,
+    f,
     x0::Real,
     y0::Real,
     h::Real,
     x_stop::Real,
 )
-    h > 0 || throw(DomainError(h, "The step size `h` should be >0."))
+    (h > 0 && isfinite(h)) ||
+        throw(DomainError(h, "The step size `h` should be finite and > 0."))
 
     x = Float64(x0)
     y = Float64(y0)
+    hf = Float64(h)
+    stop_f = Float64(x_stop)
     output_x = [x]
     output_y = [y]
+    stop_f <= x && return output_x, output_y
 
-    while x < x_stop
+    est_steps = ceil(Int, (stop_f - x) / hf)
+    if est_steps > 0 && est_steps < 10_000_000
+        sizehint!(output_x, est_steps + 1)
+        sizehint!(output_y, est_steps + 1)
+    end
+
+    step = 0
+    while x < stop_f
+        step += 1
+        next_x = Float64(x0) + step * hf
+        dt = next_x > stop_f ? stop_f - x : (next_x - x)
+        if dt <= 0
+            break
+        end
+        half_dt = dt / 2
         k1 = f(x, y)
-        k2 = f(x + h / 2, y + k1 * h / 2)
-        k3 = f(x + h / 2, y + k2 * h / 2)
-        k4 = f(x + h, y + k3 * h)
+        k2 = f(x + half_dt, y + k1 * half_dt)
+        k3 = f(x + half_dt, y + k2 * half_dt)
+        k4 = f(x + dt, y + k3 * dt)
 
-        y += h * (k1 + 2k2 + 2k3 + k4) / 6
-        x += h
+        y += dt * (k1 + 2k2 + 2k3 + k4) / 6
+        x = next_x > stop_f ? stop_f : next_x
 
         push!(output_x, x)
         push!(output_y, y)

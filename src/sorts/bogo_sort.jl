@@ -8,11 +8,12 @@ Bogo Sort Steps
 2. Check if sorted. If not, repeat step 1
 """
 
-using Random
-
-function bogo_sort!(array::Vector{T}) where {T}
+function bogo_sort!(array::AbstractVector{T}) where {T}
+    if T <: AbstractFloat && any(isnan, array)
+        throw(ArgumentError("cannot sort array containing NaN"))
+    end
     while !issorted(array)
         Random.shuffle!(array)
     end
-    return (array)
+    return array
 end

@@ -37,5 +37,20 @@ using TheAlgorithms.Sorts
             f(s)
             @test s == [1]
         end
+
+        cs = [9, 3, 1, 2, 8]
+        counting_sort!(cs, 2, 4)
+        @test cs == [9, 1, 2, 3, 8]
+        i8 = Int8[100, -100, 0]
+        counting_sort!(i8)
+        @test i8 == Int8[-100, 0, 100]
+        bs = [true, false, true]
+        counting_sort!(bs)
+        @test bs == [false, true, true]
+        hs = [3.0, 1.0, 2.0]
+        heap_sort!(hs)
+        @test hs == [1.0, 2.0, 3.0]
+        @test isnothing(heap_sort!(hs, >, 0))
+        @test isempty(bucket_sort!(Int[], 5))
     end
 end

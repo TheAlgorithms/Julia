@@ -69,57 +69,60 @@ Whether `x` comes before `y` in the `heap` ordering.
 isbefore(::MinHeap{T}, x::T, y::T) where {T} = isless(x, y)
 isbefore(::MaxHeap{T}, x::T, y::T) where {T} = isless(y, x)
 
-function Base.push!(heap::BinaryHeap{T}, els::T...) where {T}
+function Base.push!(heap::BinaryHeap{T}, els...) where {T}
     tree = heap.tree
 
-    for el in els
-        # first the element is pushed to the end of the tree
+    @inbounds for raw_el in els
+        el = convert(T, raw_el)
         push!(tree, el)
 
-        # check if the element is respecting the heap property
-        check = lastindex(tree)
-        while check > 1 && isbefore(heap, tree[check], tree[check÷2])
-            # if element has higher priority than its parent, swap them
-            parent = check ÷ 2 # integer division
-            _swap(tree, parent, check)
-
-            # now check on its the new position
-            check = parent
+        # Hole-sift up to halve writes compared to repeated swaps
+        check = length(tree)
+        while check > 1
+            parent = check >>> 1
+            parent_val = tree[parent]
+            if isbefore(heap, el, parent_val)
+                tree[check] = parent_val
+                check = parent
+            else
+                break
+            end
         end
+        tree[check] = el
     end
 
-    return
+    return heap
 end
 
 function Base.pop!(heap::BinaryHeap)
     isempty(heap) && throw(ArgumentError("heap must be non-empty"))
 
     tree = heap.tree
-    el = tree[begin] # store the value of the top element
-    # remove top element from the tree and move the element at the end there
-    tree[begin] = tree[end]
-    pop!(tree)
+    @inbounds el = tree[1]
+    last_el = pop!(tree)
+    n = length(tree)
+    n == 0 && return el
 
-    # check if the element is respecting the heap property
-    check = firstindex(tree)
-    while check * 2 <= lastindex(tree)
-        # if its not, first find which of its children has the highest priority
-        c = check * 2
-        if c + 1 <= lastindex(heap.tree) &&
-           isbefore(heap, heap.tree[c+1], heap.tree[c])
-            c = c + 1
+    # Hole-sift down to halve writes compared to repeated swaps
+    check = 1
+    @inbounds while (c = check << 1) <= n
+        child_val = tree[c]
+        if c < n
+            right_val = tree[c+1]
+            if isbefore(heap, right_val, child_val)
+                c += 1
+                child_val = right_val
+            end
         end
 
-        # if the child has higher prority, swap them
-        if isbefore(heap, tree[c], tree[check])
-            _swap(tree, c, check)
+        if isbefore(heap, child_val, last_el)
+            tree[check] = child_val
+            check = c
         else
             break
         end
-
-        # now check on its the new position
-        check = c
     end
+    @inbounds tree[check] = last_el
 
     return el
 end
@@ -127,11 +130,3 @@ end
 top(heap::BinaryHeap) = heap.tree[begin]
 Base.isempty(heap::BinaryHeap) = isempty(heap.tree)
 Base.length(heap::BinaryHeap) = length(heap.tree)
-
-# auxiliar function to swap element `i` and `j` in the collection `x`
-@inline function _swap(x, i, j)
-    aux = x[i]
-    x[i] = x[j]
-    x[j] = aux
-    return
-end

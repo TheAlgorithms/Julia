@@ -1,9 +1,9 @@
 """
-    bfs(graph:Vector{Vector{Int}}, source::Int = 1)
+    bfs(graph::AbstractVector{<:AbstractVector{Int}}, source::Int = 1)
 
-Depth-first search is an algorithm for traversing or searching tree or graph data structures. 
+Breadth-first search is an algorithm for traversing or searching tree or graph data structures.
 The algorithm starts at a given vertex and explores all vertices at the present depth before moving to the next "level".
-This implementation is for educational purposes only, so it simply prints out the vertices in the order that they were traversed.
+This implementation returns the vertices in the order that they were traversed.
 
 # Arguments:
 - `graph`: a directed, unweighted graph
@@ -34,28 +34,37 @@ TheAlgorithms.Graph.bfs(graph, 4)
 
 Contributed by: [Yannick Brenning](https://github.com/ybrenning)
 """
-function bfs(graph::Vector{Vector{Int}}, source::Int = 1)
-    # Use a boolean "visited" array to avoid processing a vertex more than once
-    visited = [false for _ in 1:length(graph)]
-    result = Vector{Int}()
+function bfs(graph::AbstractVector{<:AbstractVector{Int}}, source::Int = 1)
+    n = length(graph)
+    if source < 1 || source > n
+        throw(BoundsError(graph, source))
+    end
+    visited = fill(false, n)
+    result = Vector{Int}(undef, n)
+    # Each vertex is enqueued at most once, so a flat buffer of size n suffices
+    queue = Vector{Int}(undef, n)
+    head = 1
+    tail = 1
 
-    queue = Queue{Int}()
-    enqueue!(queue, source)
-
+    queue[tail] = source
     visited[source] = true
+    res_len = 0
 
-    while length(queue) > 0
-        curr_v = dequeue!(queue)
-        push!(result, curr_v)
+    while head <= tail
+        @inbounds curr_v = queue[head]
+        head += 1
+        res_len += 1
+        @inbounds result[res_len] = curr_v
 
-        # Add every unvisited target to the end of the queue
-        for i in 1:length(graph[curr_v])
-            if !visited[graph[curr_v][i]]
-                enqueue!(queue, graph[curr_v][i])
-                visited[graph[curr_v][i]] = true
+        for next_v in graph[curr_v]
+            if !visited[next_v]
+                tail += 1
+                @inbounds queue[tail] = next_v
+                visited[next_v] = true
             end
         end
     end
 
+    resize!(result, res_len)
     return result
 end

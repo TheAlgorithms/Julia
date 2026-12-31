@@ -10,6 +10,7 @@ using TheAlgorithms.StatAlgo
         y = [6, 9, -1, 3, 1]
 
         @test pearson_correlation(x, y) == -0.5201361507569889
+        @test_throws DimensionMismatch pearson_correlation([1], [1, 2, 3])
     end
 
     @testset "Statistics: Variance" begin

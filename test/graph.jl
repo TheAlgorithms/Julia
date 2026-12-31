@@ -19,6 +19,10 @@ using TheAlgorithms.Graph
         @test get_dijkstra_path(prev, 4) == [1, 4]
         @test get_dijkstra_path(prev, 5) == [1, 3, 5]
         @test get_dijkstra_path(prev, 6) == []
+        @test dijkstra(graph)[1] == [0, 7, 6, 4, 10, -1]
+        @test_throws ArgumentError dijkstra([[(2, -1)], Tuple{Int,Int}[]], 1)
+        @test dijkstra([[(2, typemax(Int))], Tuple{Int,Int}[]], 1)[1] ==
+              [0, -1]
     end
 
     @testset "BellmanFord" begin
@@ -40,6 +44,10 @@ using TheAlgorithms.Graph
             [(1, 3, 3), (2, 1, -6), (3, 2, 2)]
 
         @test_throws ErrorException bellman_ford(negative_edge_cycle, 1)
+        @test bellman_ford([(1, 2, 1), (1, 3, 2)], 1) == [0, 1, 2]
+        @test bellman_ford([(1, 2, 1), (3, 4, 5)], 1) ==
+              [0, 1, typemax(Int), typemax(Int)]
+        @test bellman_ford(Tuple{Int,Int,Int}[], 1) == [0]
     end
 
     @testset "bfs" begin

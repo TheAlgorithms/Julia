@@ -1,7 +1,5 @@
-using Statistics
-
 """
-    linear_regression(X::Matrix, Y::Matrix, alpha::Float64, iterations::Int64)
+    linear_regression(X::AbstractMatrix, Y::AbstractMatrix, alpha::Real, iterations::Integer)
 
     Linear Regression Algorithm using Gradient Descent 
     to find the best fit line for the data.
@@ -41,46 +39,65 @@ using Statistics
 """
 
 function gradient_descent(
-    W::Matrix,
-    b,
-    X::Matrix,
-    Y::Matrix,
-    alpha::Float64,
-    num_iters::Int64,
+    W::AbstractMatrix,
+    b::Real,
+    X::AbstractMatrix,
+    Y::AbstractMatrix,
+    alpha::Real,
+    num_iters::Integer,
 )
-    m = length(Y)
-    J_history = []
-    for i in 1:num_iters
-        W = W - alpha .* (1 / m) * (X * (X'W .+ b - Y'))
-        b = b - alpha .* (1 / m) * sum((X'W .+ b - Y'))
-        push!(J_history, 1 / 2m * sum((X'W .+ b - Y') .^ 2))
+    n, m = size(X)
+    if m == 0
+        throw(ArgumentError("training set must not be empty"))
     end
-    return W, b, J_history
+    if size(Y, 2) != m || size(Y, 1) != 1
+        throw(
+            DimensionMismatch(
+                "Y must have shape (1, $m), got $(size(Y))",
+            ),
+        )
+    end
+    if size(W) != (n, 1)
+        throw(
+            DimensionMismatch(
+                "W must have shape ($n, 1), got $(size(W))",
+            ),
+        )
+    end
+    T = float(promote_type(eltype(W), typeof(b), eltype(X), eltype(Y), typeof(alpha)))
+    W_cur = Matrix{T}(W)
+    b_cur = convert(T, b)
+    inv_m = inv(convert(T, m))
+    step = convert(T, alpha) * inv_m
+    half_inv_m = inv_m / 2
+    Yt = Y'
+    J_history = Vector{T}(undef, max(0, num_iters))
+
+    @inbounds for i in 1:num_iters
+        err = X' * W_cur .+ b_cur .- Yt
+        dW = X * err
+        db = sum(err)
+        J_history[i] = half_inv_m * sum(abs2, err)
+        # Simultaneous update using the same residual `err`
+        W_cur .-= step .* dW
+        b_cur -= step * db
+    end
+    return W_cur, b_cur, J_history
 end
 
 function linear_regression(
-    X::Matrix,
-    Y::Matrix,
-    alpha::Float64,
-    num_iters::Int64,
+    X::AbstractMatrix,
+    Y::AbstractMatrix,
+    alpha::Real,
+    num_iters::Integer,
 )
-    W = zeros(1, size(X, 1))
-    b = 0
-    W, b, J_history = gradient_descent(W, b, X, Y, alpha, num_iters)
-    return W, b, J_history
+    T = float(promote_type(eltype(X), eltype(Y), typeof(alpha)))
+    W = zeros(T, size(X, 1), 1)
+    b = zero(T)
+    return gradient_descent(W, b, X, Y, alpha, num_iters)
 end
 
-# Function to predict the output of a given data vector
-predict(X::Matrix, W::Matrix, b::Float64) = X'W .+ b;
-
-# Example usage
-X = [1, 3, 2, 5, 7, 8, 8, 9, 10, 12]
-Y = [2, 4, 3, 6, 8, 9, 9, 10, 11, 13]
-
-X = reshape(X, 1, length(X));
-Y = reshape(Y, 1, length(Y));
-
-W, b, J_history = linear_regression(X, Y, 0.01, 1000);
-
-output = predict(X, W, b)
-println("The predicted is: $output")
+# Function to predict the output of a given data matrix (features x samples)
+function predict(X::AbstractMatrix, W::AbstractMatrix, b::Real)
+    return X' * W .+ b
+end

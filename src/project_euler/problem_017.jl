@@ -14,55 +14,17 @@ problem_017()       # returns 21124
 
 Contributed by: [Praneeth Jain](https://www.github.com/PraneethJain)
 """
+const _PE17_UNITS = (3, 3, 5, 4, 4, 3, 5, 5, 4) # one..nine
+const _PE17_TEENS = (3, 6, 6, 8, 8, 7, 7, 9, 8, 8) # ten..nineteen
+const _PE17_TENS = (6, 6, 5, 5, 5, 7, 6, 6) # twenty..ninety
+
 function problem_017()
-    # Hardcore letter counts for unpredictable values
-    letter_count = Dict(
-        0 => 0, # Base case
-        1 => 3, # "one"
-        2 => 3, # "two"
-        3 => 5, # "three"
-        4 => 4, # "four"
-        5 => 4, # "five"
-        6 => 3, # "six"
-        7 => 5, # "seven"
-        8 => 5, # "eight"
-        9 => 4, # "nine"
-        10 => 3, # "ten"
-        11 => 6, # "eleven"
-        12 => 6, # "twelve"
-        13 => 8, # "thirteen"
-        14 => 8, # "fourteen"
-        15 => 7, # "fifteen"
-        16 => 7, # "sixteen"
-        17 => 9, # "seventeen"
-        18 => 8, # "eighteen"
-        19 => 8, # "nineteen"
-        20 => 6, # "twenty"
-        30 => 6, # "thirty"
-        40 => 5, # "forty"
-        50 => 5, # "fifty"
-        60 => 5, # "sixty"
-        70 => 7, # "seventy"
-        80 => 6, # "eighty"
-        90 => 6, # "ninety"
-        1000 => 11, # "one thousand"
-    )
-
-    # For two digit numbers, add the tens place count and the units place count
-    for num in 21:99
-        letter_count[num] = letter_count[num-num%10] + letter_count[num%10]
-    end
-
-    # For three digit numbers, add the hundreds digit and then the rest 
-    for num in 100:999
-        hundreds_digit = num ÷ 100
-        rest = num % 100
-        letter_count[num] =
-            letter_count[hundreds_digit] + letter_count[rest] + 7 # 7 for the "hundred"
-        if rest > 0
-            letter_count[num] += 3 # 3 for the "and"
-        end
-    end
-
-    return sum(values(letter_count))
+    units_sum = sum(_PE17_UNITS) # 1..9
+    teens_sum = sum(_PE17_TEENS) # 10..19
+    tens_block = 10 * sum(_PE17_TENS) + 8 * units_sum # 20..99
+    first_99 = units_sum + teens_sum + tens_block
+    # 1..999: ten copies of 1..99, 100 copies of each leading digit + "hundred",
+    # and 9 * 99 occurrences of "and"
+    first_999 = 10 * first_99 + 100 * units_sum + 900 * 7 + 9 * 99 * 3
+    return first_999 + 11 # + "one thousand"
 end

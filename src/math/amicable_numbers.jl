@@ -19,21 +19,23 @@ amicable_pairs(-1)      # throws DomainError
 Contributed by [Praneeth Jain](https://www.github.com/PraneethJain)
 """
 function amicable_pairs(n::Int)
-    n <= 0 && throw(DomainError("Input must be a postive integer"))
+    n <= 0 && throw(DomainError(n, "Input must be a positive integer"))
+    limit = n - 1
+    result = Vector{Pair{Int,Int}}()
+    limit < 2 && return result
 
-    # Find the sum of factors for every number from 1 to n
-    factor_sums = zeros(Int, n)
-    for i in 1:n
-        for j in 2i:i:n
+    # Sum of proper divisors for every integer in 1:(n - 1)
+    factor_sums = zeros(Int, limit)
+    @inbounds for i in 1:(limit÷2)
+        for j in (2i):i:limit
             factor_sums[j] += i
         end
     end
 
-    result = Vector{Pair{Int,Int}}()
-    for (x, y) in enumerate(factor_sums)
-        # Factor sum of x is y
-        if (y > 0 && x > y && n > y && factor_sums[y] == x)
-            # Factor sum of y is x. x > y to avoid double counting.
+    @inbounds for x in 1:limit
+        y = factor_sums[x]
+        # y < x avoids double-counting and ensures y is in bounds 1:limit
+        if 0 < y < x && factor_sums[y] == x
             push!(result, y => x)
         end
     end

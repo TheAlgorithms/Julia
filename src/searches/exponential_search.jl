@@ -16,15 +16,20 @@ It works better than Binary Search for bounded arrays, and also when the element
 
 Contributed By:- [Ash](https://github.com/ashwani-rathee)
 """
-function exponential_search(arr::AbstractArray{T,1}, x::T) where {T<:Real}
-    n = size(arr)[1]
-    if (arr[1] == x)
-        return 1
-    end
+function exponential_search(arr::AbstractArray{T,1}, x::Real) where {T<:Real}
+    n = length(arr)
+    n == 0 && return -1
+    @inbounds begin
+        arr[1] == x && return 1
+        arr[1] > x && return -1
 
-    i = 1
-    while (i < n && arr[i] <= x)
-        i = i * 2
+        lo = 1
+        i = 1
+        half_n = n >> 1
+        while i < n && arr[i] <= x
+            lo = i
+            i = i > half_n ? n : i << 1
+        end
     end
-    return binary_search(arr, Int(ceil(i / 2)), min(i, n), x)
+    return binary_search(arr, lo, min(i, n), x)
 end

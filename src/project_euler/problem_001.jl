@@ -20,7 +20,15 @@ problem_001(-1)     # throws DomainError
 
 Contributed by: [Praneeth Jain](https://www.github.com/PraneethJain)
 """
+function _sum_multiples(k::Int, limit::Int)
+    m = (limit - 1) ÷ k
+    tri = iseven(m) ? (m ÷ 2) * (m + 1) : m * ((m + 1) ÷ 2)
+    return k * tri
+end
+
 function problem_001(limit::Int)
-    limit <= 1 && throw(DomainError("limit must be integer greater than 1"))
-    return sum([i for i in 1:limit-1 if i % 3 == 0 || i % 5 == 0])
+    limit <= 1 &&
+        throw(DomainError(limit, "limit must be integer greater than 1"))
+    return _sum_multiples(3, limit) + _sum_multiples(5, limit) -
+           _sum_multiples(15, limit)
 end

@@ -1,5 +1,3 @@
-LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-
 """
     encrypt_vigenere(text, key)
 
@@ -15,25 +13,48 @@ julia> encrypt_vigenere("Hello, World!", "key")
 Rijvs, Uyvjn!
 ```
 """
-function encrypt_vigenere(text::String, key::String)::String
-    global LETTERS
-    encrypted = ""
-    key_index = 1
-    key = uppercase(key)
-    for symbol in text
-        num = findfirst(isequal(uppercase(symbol)), LETTERS)
-        if !isnothing(num)
-            num += findfirst(isequal(key[key_index]), LETTERS) - 1
-            num %= length(LETTERS)
-            num = num == 0 ? 26 : num
-            encrypted *=
-                isuppercase(symbol) ? LETTERS[num] : lowercase(LETTERS[num])
-            key_index = key_index == length(key) ? 1 : key_index + 1
+function _vigenere(text::AbstractString, key::AbstractString, sign::Int)
+    if isempty(key)
+        throw(ArgumentError("key must not be empty"))
+    end
+    shifts = Int[]
+    sizehint!(shifts, length(key))
+    for c in key
+        if 'A' <= c <= 'Z'
+            push!(shifts, c - 'A')
+        elseif 'a' <= c <= 'z'
+            push!(shifts, c - 'a')
         else
-            encrypted *= symbol
+            throw(ArgumentError("key must contain only ASCII letters"))
         end
     end
-    return encrypted
+
+    key_len = length(shifts)
+    key_index = 1
+    io = IOBuffer()
+    sizehint!(io, ncodeunits(text))
+    for symbol in text
+        if 'A' <= symbol <= 'Z'
+            @inbounds v = (symbol - 'A') + sign * shifts[key_index]
+            v >= 26 && (v -= 26)
+            v < 0 && (v += 26)
+            write(io, 'A' + v)
+            key_index = key_index == key_len ? 1 : key_index + 1
+        elseif 'a' <= symbol <= 'z'
+            @inbounds v = (symbol - 'a') + sign * shifts[key_index]
+            v >= 26 && (v -= 26)
+            v < 0 && (v += 26)
+            write(io, 'a' + v)
+            key_index = key_index == key_len ? 1 : key_index + 1
+        else
+            write(io, symbol)
+        end
+    end
+    return String(take!(io))
+end
+
+function encrypt_vigenere(text::AbstractString, key::AbstractString)::String
+    return _vigenere(text, key, 1)
 end
 
 """
@@ -51,25 +72,6 @@ julia> decrypt_vigenere("Rijvs, Uyvjn!", "key")
 Hello, World!
 ```
 """
-function decrypt_vigenere(text::String, key::String)::String
-    global LETTERS
-    key = uppercase(key)
-    key_index = 1
-    decrypted = ""
-    for symbol in text
-        num = findfirst(isequal(uppercase(symbol)), LETTERS)
-        if !isnothing(num)
-            num -= findfirst(isequal(key[key_index]), LETTERS) - 1
-            num %= length(LETTERS)
-            num = num <= 0 ? num + length(LETTERS) : num
-            decrypted *=
-                isuppercase(symbol) ? LETTERS[num] : lowercase(LETTERS[num])
-            key_index = key_index == length(key) ? 1 : key_index + 1
-        else
-            decrypted *= symbol
-        end
-    end
-    return decrypted
+function decrypt_vigenere(text::AbstractString, key::AbstractString)::String
+    return _vigenere(text, key, -1)
 end
-
-println(encrypt_vigenere("QUICKBROWNFOX", "LAZYDOG"))

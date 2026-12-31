@@ -14,65 +14,94 @@
 """
 
 module KMeans
-# A function that takes two points and returns the distance 
-# between them
-function distance(a::Vector{T}, b::Vector{T}) where {T<:Number}
+
+function _sq_distance(a::AbstractVector{T}, b::AbstractVector{S}) where {T<:Number,S<:Number}
     if length(a) != length(b)
-        return 0.0
+        throw(
+            DimensionMismatch(
+                "points must have the same dimension (got $(length(a)) and $(length(b)))",
+            ),
+        )
     end
-    sum = 0.0
-    for i in 1:length(a)
-        sum = sum + (a[i] - b[i]) * (a[i] - b[i])
+    acc = zero(float(real(promote_type(T, S))))
+    @inbounds for (ai, bi) in zip(a, b)
+        acc += abs2(ai - bi)
     end
-    return sqrt(sum)
+    return acc
 end
 
-# A function that returns the middle point based on the passed
-# matrix in which every row contains coordinates of the single point
-function findMiddle(points::Vector{Vector{T}}) where {T<:Number}
-    middle::Vector{T} = []
-    # Calculate arithmetic mean of coordinates for each dimension
-    for dim in 1:length(points[1])
-        sum = 0.0
-        for val in 1:length(points[:, 1])
-            sum = sum + points[val][dim]
+# A function that takes two points and returns the Euclidean distance
+# between them
+function distance(a::AbstractVector{T}, b::AbstractVector{S}) where {T<:Number,S<:Number}
+    return sqrt(_sq_distance(a, b))
+end
+
+# A function that returns the centroid of a non-empty vector of points
+function findMiddle(points::AbstractVector{<:AbstractVector{T}}) where {T<:Number}
+    n = length(points)
+    n == 0 && throw(ArgumentError("cannot compute centroid of empty cluster"))
+    F = float(T)
+    d = length(points[1])
+    middle = zeros(F, d)
+    for p in points
+        if length(p) != d
+            throw(DimensionMismatch("all points must have the same dimension"))
         end
-        push!(middle, sum / length(points[:, 1]))
+        @inbounds for dim in 1:d
+            middle[dim] += p[dim]
+        end
+    end
+    inv_n = inv(convert(real(F), n))
+    @inbounds for dim in 1:d
+        middle[dim] *= inv_n
     end
     return middle
 end
 
-# Function that assigns each point to the nearest cluster and then creates a list
-# of centres of those clusters
-# Returns coordinates of the clusters at the end of the iteration
+# Function that assigns each point to the nearest cluster and returns updated
+# cluster centers
 function moveClusters(
     k::Int,
     dim::Int,
-    clusters::Vector{Vector{T}},
-    points::Vector{Vector{T}},
-) where {T<:Number}
-    assign::Vector{Vector{Int}} = [] # A matrix to write point-cluster pairs
-    for i in 1:k
-        push!(assign, [])
-    end
-    # For each point we are finding the nearest cluster
-    for p in 1:length(points[:, 1])
-        min_dis = distance(points[p], clusters[1])
+    clusters::AbstractVector{<:AbstractVector{C}},
+    points::AbstractVector{<:AbstractVector{T}},
+) where {C<:Number,T<:Number}
+    k <= 0 && throw(ArgumentError("number of clusters k must be positive"))
+    F = float(promote_type(C, T))
+    sums = [zeros(F, dim) for _ in 1:k]
+    counts = zeros(Int, k)
+
+    @inbounds for p in points
+        min_dis = _sq_distance(p, clusters[1])
         idx = 1
         for c in 2:k
-            if distance(points[p], clusters[c]) < min_dis
-                min_dis = distance(points[p], clusters[c])
+            d = _sq_distance(p, clusters[c])
+            if d < min_dis
+                min_dis = d
                 idx = c
             end
         end
-        push!(assign[idx], p) # Assign a point p to the cluster with index idx
+        counts[idx] += 1
+        s = sums[idx]
+        for j in 1:dim
+            s[j] += p[j]
+        end
     end
 
-    # After assigning each element to the cluster,
-    # we are using those points to calculate the centers of our clusters
-    temp_clust = copy(clusters)
-    for i in 1:length(assign)
-        temp_clust[i] = findMiddle(points[assign[i]])
+    temp_clust = Vector{Vector{F}}(undef, k)
+    @inbounds for i in 1:k
+        cnt = counts[i]
+        if cnt == 0
+            # Preserve existing center if a cluster becomes empty
+            temp_clust[i] = convert(Vector{F}, copy(clusters[i]))
+        else
+            s = sums[i]
+            inv_cnt = inv(convert(real(F), cnt))
+            for j in 1:dim
+                s[j] *= inv_cnt
+            end
+            temp_clust[i] = s
+        end
     end
 
     return temp_clust
@@ -82,54 +111,53 @@ end
 # Call this function to find k clusters for passed points
 # If you want to have a limited number of iterations, set iter to any positive integer,
 # else set it to 0 or any negative number
-function cluster(k::Int, iter::Int, points::Vector{Vector{T}}) where {T<:Number}
-    points_num = length(points[:, 1]) # Number of points
-    clust_dim = length(points[1]) # dimension of the cluster we need to find
-    #println("dim: ",points_num,"x",clust_dim)
+function cluster(
+    k::Int,
+    iter::Int,
+    points::AbstractVector{<:AbstractVector{T}},
+) where {T<:Number}
+    k <= 0 && throw(ArgumentError("number of clusters k must be positive"))
+    points_num = length(points)
+    points_num == 0 && throw(ArgumentError("points must not be empty"))
+    clust_dim = length(points[1])
+    for p in points
+        if length(p) != clust_dim
+            throw(DimensionMismatch("all points must have the same dimension"))
+        end
+    end
 
+    F = float(T)
     if points_num < k
-        # If there is more requested clusters than points,
+        # If there are more requested clusters than points,
         # set coordinates of each cluster to 0
-        return [zeros(clust_dim) for i in 1:k]
+        return [zeros(F, clust_dim) for _ in 1:k]
     elseif points_num == k
-        # Number of points and requested clusters are equal, so just assign every
-        # point to its own cluster
-        return points
+        # Number of points and requested clusters are equal, so assign every
+        # point to its own cluster (copied to avoid aliasing caller input)
+        return [convert(Vector{F}, copy(p)) for p in points]
+    end
+
+    clusters = Vector{Vector{F}}(undef, k)
+    @inbounds for clust in 1:k
+        idx = 1 + ((clust - 1) * points_num) ÷ k
+        clusters[clust] = convert(Vector{F}, copy(points[idx]))
+    end
+
+    if iter <= 0
+        new_clust = moveClusters(k, clust_dim, clusters, points)
+        while new_clust != clusters
+            clusters = new_clust
+            new_clust = moveClusters(k, clust_dim, clusters, points)
+        end
+        return clusters
     else
-        clusters::Vector{Vector{T}} = [] # Create a matrix to store centre points of the clusters 
-        step = points_num / k
-        idx = 1.0
-
-        # To avoid generating empty clusters, we will assign each of clusters
-        # to a different point
-
-        for clust in 1:k
-            push!(clusters, points[Int(idx)])
-            idx = floor(idx + step)
-        end
-
-        #println(clusters)
-
-        if iter <= 0
-            # There is no specific number of iteration
-            # Program will run untill it finds the perfect solution
+        for _ in 1:iter
             new_clust = moveClusters(k, clust_dim, clusters, points)
-            while new_clust != clusters # Check if something has changed in the last iteration
-                clusters = new_clust
-                new_clust = moveClusters(k, clust_dim, clusters, points)
+            if new_clust == clusters
+                return clusters
             end
-        else
-            new_clust = moveClusters(k, clust_dim, clusters, points)
-            for i in 2:iter
-                if new_clust == clusters
-                    # There is no need for further iterations, return the clusters
-                    return clusters
-                end
-                clusters = new_clust
-                new_clust = moveClusters(k, clust_dim, clusters, points)
-            end
+            clusters = new_clust
         end
-
         return clusters
     end
 end

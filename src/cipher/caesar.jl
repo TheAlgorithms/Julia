@@ -43,24 +43,37 @@ https://en.wikipedia.org/wiki/Caesar_cipher
 
 # Contributed by:- [Ihjass Thasbekha](https://github.com/Ihjass)
 """
-function caesar(rot, s)
-    rotate = function (r)
-        if 'a' <= r <= 'z'
-            v = ((r - 'a') + rot) % 26
-            return v + 'a'
-        end
-        if 'A' <= r <= 'Z'
-            v = ((r - 'A') + rot) % 26
-            return v + 'A'
-        end
-        return r
+function caesar(rot::Integer, c::Char)
+    shift = Int(mod(rot, 26))
+    if 'a' <= c <= 'z'
+        v = (c - 'a') + shift
+        v >= 26 && (v -= 26)
+        return 'a' + v
     end
-    if s isa Char
-        return rotate(s)
+    if 'A' <= c <= 'Z'
+        v = (c - 'A') + shift
+        v >= 26 && (v -= 26)
+        return 'A' + v
     end
-    result = ""
+    return c
+end
+
+function caesar(rot::Integer, s::AbstractString)
+    shift = Int(mod(rot, 26))
+    io = IOBuffer()
+    sizehint!(io, ncodeunits(s))
     for r in s
-        result *= rotate(r)
+        if 'a' <= r <= 'z'
+            v = (r - 'a') + shift
+            v >= 26 && (v -= 26)
+            write(io, 'a' + v)
+        elseif 'A' <= r <= 'Z'
+            v = (r - 'A') + shift
+            v >= 26 && (v -= 26)
+            write(io, 'A' + v)
+        else
+            write(io, r)
+        end
     end
-    return result
+    return String(take!(io))
 end

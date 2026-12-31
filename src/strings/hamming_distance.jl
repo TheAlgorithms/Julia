@@ -27,15 +27,7 @@ julia> hamming_distance("ABCDEFG", "AZCDWGM")
 - [Sedat Aybars Nazlica](https://github.com/saybarsnazlica)
 """
 
-function hamming_distance(s1::String, s2::String)
+function hamming_distance(s1::AbstractString, s2::AbstractString)
     @assert length(s1) == length(s2) "String lengths must be the same"
-
-    distance = 0
-
-    for i in 1:length(s1)
-        if s1[i] != s2[i]
-            distance += 1
-        end
-    end
-    return distance
+    return count(p -> p[1] != p[2], zip(s1, s2))
 end

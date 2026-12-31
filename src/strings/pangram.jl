@@ -8,13 +8,13 @@ Program to determine the sentence is pangram or not.The program will return true
 
 # Examples/Tests 
 ```julia
-julia> ispangram(Pack my box with five dozen liquor jugs)
+julia> ispangram("Pack my box with five dozen liquor jugs")
 true
 
-julia> ispangram(The quick brown fox jumps over the lazy dog)
+julia> ispangram("The quick brown fox jumps over the lazy dog")
 true
 
-julia> wordcount(hello world!!!)
+julia> ispangram("hello world!!!")
 false
 
 ```
@@ -37,17 +37,15 @@ end
 # References:
 (https://exercism.org/tracks/julia/exercises/pangram)
 
-```
-
 # Contributed by:- [Ihjass Thasbekha](https://github.com/Ihjass)
 """
-function ispangram(input)
-    x = 2^26 - 1
-    for letter in input
-        if 'A' <= letter <= 'Z'
-            x &= ~(1 << (letter - 'A'))
-        elseif 'a' <= letter <= 'z'
-            x &= ~(1 << (letter - 'a'))
+function ispangram(input::AbstractString)
+    x = UInt32(0x03ffffff)
+    for b in codeunits(input)
+        if 0x41 <= b <= 0x5a
+            x &= ~(UInt32(1) << (b - 0x41))
+        elseif 0x61 <= b <= 0x7a
+            x &= ~(UInt32(1) << (b - 0x61))
         end
         x == 0 && return true
     end

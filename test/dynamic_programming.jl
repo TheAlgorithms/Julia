@@ -15,5 +15,9 @@ using TheAlgorithms.DynamicProgramming
         n_coins, coins = coin_change([2, 4, 6], 23)
         @test n_coins == -1
         @test isempty(coins)
+
+        @test coin_change([1, 2], 0) == (0, Int[])
+        @test coin_change([1, 2], -3) == (-1, Int[])
+        @test_throws ArgumentError coin_change([-1, 2], 3)
     end
 end

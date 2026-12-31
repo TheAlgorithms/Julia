@@ -7,8 +7,6 @@ export Sorts
 """
 module Sorts
 
-using TheAlgorithms
-
 export bogo_sort!
 export bubble_sort!
 export bucket_sort!

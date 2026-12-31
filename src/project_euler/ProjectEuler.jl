@@ -26,8 +26,7 @@ export problem_018
 export problem_019
 export problem_020
 
-include("../math/divisors.jl")
-include("../math/sieve_of_eratosthenes.jl")
+using ..Math: divisors, num_divisors, eratosthenes
 include("problem_001.jl")
 include("problem_002.jl")
 include("problem_003.jl")

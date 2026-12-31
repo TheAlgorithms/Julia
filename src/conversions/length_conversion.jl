@@ -20,7 +20,7 @@ length_conversion(1, "yards", "FEET") returns 3.000000096, intead of 3.
 """
 
 # Lookup table that returns conversion of 1 unit of type to meters
-METER_CONVERSION = Dict{String,Float64}(
+const METER_CONVERSION = Dict{String,Float64}(
     "mm" => 0.001,
     "cm" => 0.01,
     "m" => 1,
@@ -32,7 +32,7 @@ METER_CONVERSION = Dict{String,Float64}(
 )
 
 # Lookup table that returns the conversion of 1 meter to type
-TYPE_CONVERSION = Dict{String,Float64}(
+const TYPE_CONVERSION = Dict{String,Float64}(
     "mm" => 1000,
     "cm" => 100,
     "m" => 1,
@@ -43,7 +43,7 @@ TYPE_CONVERSION = Dict{String,Float64}(
     "mi" => 0.000621371,
 )
 
-NAME_CONVERSION = Dict{String,String}(
+const NAME_CONVERSION = Dict{String,String}(
     "millimeter" => "mm",
     "millimeters" => "mm",
     "centimeter" => "cm",
@@ -62,26 +62,37 @@ NAME_CONVERSION = Dict{String,String}(
     "miles" => "mi",
 )
 
-function normalize_type(type)
-    l_type = lowercase(type)
-    if !haskey(METER_CONVERSION, l_type)
-        if !haskey(NAME_CONVERSION, l_type)
-            throw(
-                error(
-                    "Invalid 'type' value: $(type)\n",
-                    "Supported values are: $(keys(NAME_CONVERSION))\n",
-                    "Supported abbreviations are: $(keys(METER_CONVERSION))\n",
-                ),
-            )
-        end
-        return NAME_CONVERSION[l_type]
+function normalize_type(type::AbstractString)
+    if haskey(METER_CONVERSION, type)
+        return String(type)
     end
-    return l_type
+    mapped = get(NAME_CONVERSION, type, nothing)
+    if !isnothing(mapped)
+        return mapped
+    end
+    l_type = lowercase(type)
+    if haskey(METER_CONVERSION, l_type)
+        return l_type
+    end
+    mapped = get(NAME_CONVERSION, l_type, nothing)
+    if !isnothing(mapped)
+        return mapped
+    end
+    error(
+        "Invalid 'type' value: $(type)\n",
+        "Supported values are: $(keys(NAME_CONVERSION))\n",
+        "Supported abbreviations are: $(keys(METER_CONVERSION))\n",
+    )
 end
 
-function length_conversion(value, from_type, to_type)
+function length_conversion(
+    value::Real,
+    from_type::AbstractString,
+    to_type::AbstractString,
+)
     from_type_norm = normalize_type(from_type)
     to_type_norm = normalize_type(to_type)
+    from_type_norm == to_type_norm && return float(value)
     value_in_meters = value * METER_CONVERSION[from_type_norm]
     return value_in_meters * TYPE_CONVERSION[to_type_norm]
 end

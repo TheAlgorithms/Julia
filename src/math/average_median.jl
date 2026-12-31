@@ -13,13 +13,18 @@ median([0])                         # returns 0
 
 Contributed By:- [Ashwani Rathee](https://github.com/ashwani-rathee) and [Rratic](https://github.com/Rratic)
 """
-function median(nums::Vector{T}) where {T<:Number}
-    sorted = sort(nums)
-    len = length(sorted)
-    mid_index = div(len, 2)
-    return if len % 2 == 0
-        (sorted[mid_index+1] + sorted[mid_index]) / 2
+function median(nums::AbstractVector{T}) where {T<:Real}
+    len = length(nums)
+    len == 0 && throw(ArgumentError("input vector must not be empty"))
+    if T <: AbstractFloat && any(isnan, nums)
+        return convert(float(T), NaN)
+    end
+    buf = copy(nums)
+    mid_index = len >>> 1
+    if iseven(len)
+        pair = partialsort!(buf, mid_index:(mid_index+1))
+        return pair[1] / 2 + pair[2] / 2
     else
-        sorted[mid_index+1]
+        return partialsort!(buf, mid_index + 1)
     end
 end

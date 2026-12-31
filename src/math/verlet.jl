@@ -13,14 +13,24 @@ Contributed by: [Ved Mahajan](https://github.com/Ved-Mahajan)
 """
 function verlet_integration(f, x0, tspan, Δt = 1.0e-3)
     s, e = tspan
+    Δt > 0 || throw(DomainError(Δt, "time step Δt must be positive"))
+    e >= s || throw(DomainError(tspan, "end time must be >= start time"))
     N = Int(floor((e - s) / Δt))
+    N < 2 && throw(ArgumentError("time span and Δt produce fewer than 2 points"))
+    dt = Float64(Δt)
+    dt2 = dt * dt
+    sf = Float64(s)
     x = Vector{Float64}(undef, N)
-    t = collect(s:Δt:(e-Δt))
-    x[1] = x0[1]
-    x[2] = x0[1] + x0[2] * Δt + 0.5 * f(x0[1]) * (Δt)^2
-
-    for i in 2:(N-1)
-        x[i+1] = 2 * x[i] - x[i-1] + f(x[i]) * (Δt)^2
+    t = Vector{Float64}(undef, N)
+    @inbounds begin
+        for i in 1:N
+            t[i] = sf + (i - 1) * dt
+        end
+        x[1] = x0[1]
+        x[2] = x0[1] + x0[2] * dt + 0.5 * f(x0[1]) * dt2
+        for i in 2:(N-1)
+            x[i+1] = 2 * x[i] - x[i-1] + f(x[i]) * dt2
+        end
     end
     return x, t
 end

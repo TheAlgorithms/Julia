@@ -28,12 +28,18 @@ perfect_number(123)    # returns false
 
 Contributed By:- [Ashwani Rathee](https://github.com/ashwani-rathee) and [Rratic](https://github.com/Rratic)
 """
-function perfect_number(number::N) where {N<:Number}
-    divisors = Vector{Int}()
-    for i in 1:(number÷2+1)
-        if number % i == 0
-            push!(divisors, i)
+function perfect_number(number::N) where {N<:Integer}
+    number <= 1 && return false
+    total = one(N)
+    limit = isqrt(number)
+    for i in 2:limit
+        q, r = divrem(number, i)
+        if r == 0
+            total += i
+            if q != i
+                total += q
+            end
         end
     end
-    return sum(divisors) == number
+    return total == number
 end

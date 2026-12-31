@@ -23,6 +23,30 @@ totient(-1) # throws DomainError
 Contributed by [Praneeth Jain](https://www.github.com/PraneethJain)
 """
 function totient(n::Int)
-    n <= 0 && throw(DomainError("totient() only works for positive integers"))
-    return count(i -> (gcd(i, n) == 1), 1:n)
+    n <= 0 &&
+        throw(DomainError(n, "totient() only works for positive integers"))
+    result = n
+    temp = n
+    if iseven(temp)
+        while iseven(temp)
+            temp >>= 1
+        end
+        result -= result ÷ 2
+    end
+    p = 3
+    limit = isqrt(temp)
+    while p <= limit
+        if temp % p == 0
+            while temp % p == 0
+                temp ÷= p
+            end
+            result -= result ÷ p
+            limit = isqrt(temp)
+        end
+        p += 2
+    end
+    if temp > 1
+        result -= result ÷ temp
+    end
+    return result
 end

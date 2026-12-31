@@ -3,7 +3,6 @@
 
 2^15 = 32768 and the sum of its digits is 3+2+7+6+8=26.
 What is the sum of the digits of the number 2^1000?
-grid?
 
 # Input parameters:
 - `a` : base
@@ -22,7 +21,13 @@ problem_016(2, -4)      # throws DomainError
 
 Contributed by: [Praneeth Jain](https://www.github.com/PraneethJain)
 """
-function problem_016(a::T, n::T) where {T<:Integer}
-    (a <= 0 || n <= 0) && throw(DomainError("a and n must be greater than 1"))
-    return sum(parse(Int, digit) for digit in string(big(a)^n))
+function problem_016(a::Integer, n::Integer)
+    if a <= 0 || n <= 0
+        throw(DomainError((a, n), "a and n must be positive integers"))
+    end
+    total = 0
+    for b in codeunits(string(big(a)^n))
+        total += Int(b - 0x30)
+    end
+    return total
 end

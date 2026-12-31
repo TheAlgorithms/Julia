@@ -56,6 +56,9 @@ using TheAlgorithms.StringAlgo
         string = "abcdefg"
         sub_string = "ABCDEFG"
         @test contain_substring_with_kmp(string, sub_string, true) == true
+        @test contain_substring_with_kmp("αβγ", "βγ", false) == true
+        @test TheAlgorithms.StringAlgo.create_suffic_array(4, "ABAB") ==
+              [1, 1, 2, 3]
     end
 
     @testset "Strings: Pangrams" begin
@@ -90,6 +93,8 @@ using TheAlgorithms.StringAlgo
             "is" => 1,
             "beautiful" => 1,
         )
+        @test word_count("you're they've we'll") ==
+              Dict("you're" => 1, "they've" => 1, "we'll" => 1)
     end
 
     @testset "Strings: hamming_distance" begin
@@ -102,12 +107,17 @@ using TheAlgorithms.StringAlgo
         input1 = "ABCDEFG"
         input2 = "AZCDWGM"
         @test hamming_distance(input1, input2) == 4
+        @test hamming_distance("éa", "ea") == 1
     end
 
     @testset "Strings: Rabin-Karp algorithm" begin
         text = "a"
         pattern = "airplane"
         @test rabin_karp(text, pattern) == []
+        @test rabin_karp("aa", "a") == [1, 2]
+        @test rabin_karp("ba", "a") == [2]
+        @test rabin_karp("abc", "") == []
+        @test rabin_karp("αβγβ", "β") == [2, 4]
         text = "Hello, World!!"
         pattern = "World"
         @test rabin_karp(text, pattern) == [8]
@@ -131,17 +141,16 @@ using TheAlgorithms.StringAlgo
         @test LCS("ABABABA", "ABBABBA") == "ABBABA"
 
         @test LCS("AGCDEG", "BGFDG") == "GDG"
+        @test LCS("αβγ", "βγ") == "βγ"
     end
 
     @testset "Strings: naive_pattern_search" begin
         @test naive_pattern_search("ABCDEF", "DEF") == "DEF found at index: 3"
-
         @test naive_pattern_search("Hello world!", "world") ==
               "world found at index: 6"
-
-        @test naive_pattern_search("Hello world!", "world") ==
-              "world found at index: 6"
-
         @test naive_pattern_search("ABCDEF", "XYZ") == "No matches found"
+        @test naive_pattern_search("ABCDEF", "DEY") == "No matches found"
+        @test naive_pattern_search("ABC", "ABCD") == "No matches found"
+        @test naive_pattern_search("ééb", "éb") == "éb found at index: 2"
     end
 end

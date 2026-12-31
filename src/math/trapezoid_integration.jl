@@ -22,13 +22,12 @@ true
 
 # Contributed By:- [AugustoCL](https://github.com/AugustoCL)
 """
-function trapezoid_integration(f::Function, a::Real, b::Real, n::Int)
-    # width of the trapezoids
+function trapezoid_integration(f, a::Real, b::Real, n::Int)
+    n <= 0 && throw(DomainError(n, "n must be a positive integer"))
     Δₓ = (b - a) / n
-
-    # sum of the height of the trapezoids
-    Σ = 0.5 * f(a) + sum(f(i) for i in (a+Δₓ):Δₓ:(b-Δₓ)) + 0.5 * f(b)
-
-    # approximate integral of f
+    Σ = (f(a) + f(b)) / 2
+    for i in 1:(n-1)
+        Σ += f(a + i * Δₓ)
+    end
     return Δₓ * Σ
 end

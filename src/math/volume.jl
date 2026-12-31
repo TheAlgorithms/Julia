@@ -3,7 +3,7 @@
 # contributed By:- [Qingyu Qu](https://github.com/ErikQQY)
 
 """
-    vol_cube()
+    vol_cube(side)
 
 Compute the volume of a cube.
 
@@ -19,8 +19,10 @@ DomainError
 ```
 """
 function vol_cube(side)
-    if side < 0
-        throw(DomainError("vol_cube() only works for non negative values."))
+    if !(side >= 0)
+        throw(
+            DomainError(side, "vol_cube() only works for non negative values."),
+        )
     end
     return side^3
 end
@@ -40,8 +42,13 @@ julia> vol_cuboid(1, 2, 3)
 ```
 """
 function vol_cuboid(width, height, length)
-    if width < 0 || height < 0 || length < 0
-        throw(DomainError("vol_cuboid() only works for non negative values."))
+    if !(width >= 0 && height >= 0 && length >= 0)
+        throw(
+            DomainError(
+                (width, height, length),
+                "vol_cuboid() only works for non negative values.",
+            ),
+        )
     end
     return width * height * length
 end
@@ -62,10 +69,15 @@ julia> vol_cone(1, 1)
 ```
 """
 function vol_cone(area_of_base, height)
-    if area_of_base < 0 || height < 0
-        throw(DomainError("vol_cone() only works for non negative values."))
+    if !(area_of_base >= 0 && height >= 0)
+        throw(
+            DomainError(
+                (area_of_base, height),
+                "vol_cone() only works for non negative values.",
+            ),
+        )
     end
-    return area_of_base * height / 3.0
+    return (float(area_of_base) / 3) * height
 end
 
 """
@@ -81,14 +93,16 @@ julia> vol_right_circ_cone(2, 3)
 ```
 """
 function vol_right_circ_cone(radius, height)
-    if radius < 0 || height < 0
+    if !(radius >= 0 && height >= 0)
         throw(
             DomainError(
+                (radius, height),
                 "vol_right_circ_cone() only works for non negative values.",
             ),
         )
     end
-    return π * radius^2 * height / 3.0
+    r = float(radius)
+    return (convert(typeof(r), π) * r^2) * height / 3
 end
 
 """
@@ -106,8 +120,13 @@ julia> vol_prism(11, 1)
 ```
 """
 function vol_prism(area_of_base, height)
-    if area_of_base < 0 || height < 0
-        throw(DomainError("vol_prism() only works for non negative values."))
+    if !(area_of_base >= 0 && height >= 0)
+        throw(
+            DomainError(
+                (area_of_base, height),
+                "vol_prism() only works for non negative values.",
+            ),
+        )
     end
     return area_of_base * height
 end
@@ -127,10 +146,15 @@ julia> vol_pyramid(1.5, 3)
 ```
 """
 function vol_pyramid(area_of_base, height)
-    if area_of_base < 0 || height < 0
-        throw(DomainError("vol_pyramid() only works for non negative values."))
+    if !(area_of_base >= 0 && height >= 0)
+        throw(
+            DomainError(
+                (area_of_base, height),
+                "vol_pyramid() only works for non negative values.",
+            ),
+        )
     end
-    return area_of_base * height / 3.0
+    return (float(area_of_base) / 3) * height
 end
 
 """
@@ -147,14 +171,21 @@ vol_sphere(-1) # returns DomainError
 ```
 """
 function vol_sphere(radius)
-    if radius < 0
-        throw(DomainError("vol_sphere() only works for non negative values."))
+    if !(radius >= 0)
+        throw(
+            DomainError(
+                radius,
+                "vol_sphere() only works for non negative values.",
+            ),
+        )
     end
-    return 4 / 3 * pi * (radius)^3
+    r = float(radius)
+    T = typeof(r)
+    return (convert(T, 4) / 3) * convert(T, π) * r^3
 end
 
 """
-    vol_circular_cylinder(area_of_, height)
+    vol_circular_cylinder(radius, height)
 
 Compute the Volume of a Circular Cylinder.
 
@@ -167,12 +198,14 @@ julia> vol_circular_cylinder(4, 3)
 150.79644737231007
 """
 function vol_circular_cylinder(radius, height)
-    if radius < 0 || height < 0
+    if !(radius >= 0 && height >= 0)
         throw(
             DomainError(
+                (radius, height),
                 "vol_circular_cylinder() only works for non negative values.",
             ),
         )
     end
-    return pi * radius^2 * height
+    r = float(radius)
+    return (convert(typeof(r), π) * r^2) * height
 end

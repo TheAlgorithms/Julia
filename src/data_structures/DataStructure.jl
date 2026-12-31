@@ -6,8 +6,6 @@ export DataStructure
 """
 module DataStructure
 
-using TheAlgorithms
-
 export AbstractBinarySearchTree_arr
 export AbstractBinaryTree
 export AbstractBinaryTree_arr
@@ -32,6 +30,8 @@ export LinkedList
 export FenwickTree
 
 include("binary_heap.jl")
+include("binary_tree/basic_binary_tree.jl")
+include("binary_tree/basic_binary_search_tree.jl")
 include("binary_tree/splay.jl")
 include("disjoint_set/disjoint_set.jl")
 include("linked_list.jl")

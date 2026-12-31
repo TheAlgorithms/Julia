@@ -13,17 +13,16 @@ Contributed by:- [Nikola Mircic](https://github.com/Nikola-Mircic)
 """
 
 function rabbits(n::Integer, k::Integer)
-    # For calculating the number of rabbit pairs, we will only need the last two months
-    # and instead of the array with n elements, we will only use two variables
-    a = 1 # First generation
-    b = 1 # Second generation
-    # Calculate the number of rabbits for each generation from 3rd to nth
-    for i in 3:n
-        # Every rabbit pair older than month will give 3 new pairs
-        # so the number of rabbits in k-th month is a[k] = a[k-1] + a[k-2] * 3
-        t = b
-        b = b + 3 * a
-        a = t
+    n < 0 && throw(DomainError(n, "n must be non-negative"))
+    k < 0 && throw(DomainError(k, "k must be non-negative"))
+    T = promote_type(Int, typeof(n), typeof(k))
+    n == 0 && return zero(T)
+    a = one(T) # First generation
+    b = one(T) # Second generation
+    kv = convert(T, k)
+    # Recurrence: F(i) = F(i - 1) + k * F(i - 2)
+    for _ in 3:n
+        a, b = b, b + kv * a
     end
     return b
 end

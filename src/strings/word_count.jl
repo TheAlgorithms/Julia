@@ -1,5 +1,5 @@
 """
-wordcount(sentence)
+word_count(sentence)
 
 Program to find word count in the given sentence. The program will return count with the word.
 A full description of the algorithm can be found on [exercism](https://exercism.org/tracks/julia/exercises/word-count)
@@ -34,20 +34,16 @@ end
 # References:
 (https://exercism.org/tracks/julia/exercises/word-count)
 
-```
-
 # Contributed by:- [Ihjass Thasbekha](https://github.com/Ihjass)
 """
-function word_count(sentence)
+const _WORD_COUNT_REGEX = r"\w+(?:'\w+)*"
+
+function word_count(sentence::AbstractString)
     lowercase_sentence = lowercase(sentence)
-    counts = Dict()
-    regex = r"(\w+('\w)?)"
-    for w in eachmatch(regex, lowercase_sentence)
-        if !haskey(counts, w.match)
-            counts[w.match] = 1
-        else
-            counts[w.match] += 1
-        end
+    counts = Dict{SubString{String},Int}()
+    for w in eachmatch(_WORD_COUNT_REGEX, lowercase_sentence)
+        m = w.match
+        counts[m] = get(counts, m, 0) + 1
     end
     return counts
 end

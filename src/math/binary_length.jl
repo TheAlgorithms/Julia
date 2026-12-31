@@ -21,8 +21,9 @@ bin_length(-1)      # throws DomainError
 Contributed by: [Praneeth Jain](https://www.github.com/PraneethJain)
 """
 function bin_length(binNum::T) where {T<:Integer}
-    binNum <= 0 && throw(DomainError("binNum must be a positive integer"))
-    return floor(log2(binNum)) + 1
+    binNum <= 0 &&
+        throw(DomainError(binNum, "binNum must be a positive integer"))
+    return ndigits(binNum; base = 2)
 end
 
 """
@@ -58,13 +59,14 @@ doubled amount.
 Contributed by F35H: https://github.com/F35H
 """
 function bin_length_long(binNum::T) where {T<:Integer}
-    binNum <= 0 && throw(DomainError("binNum must be a positive integer"))
+    binNum <= 0 &&
+        throw(DomainError(binNum, "binNum must be a positive integer"))
 
     finNum = 0
-    seq = 1
+    seq = one(widen(T))
 
     for i in 1:binNum
-        if (i == seq)
+        if i == seq
             finNum += 1
             seq *= 2
         end
@@ -100,16 +102,16 @@ As you can see, for every version of i, there is an appropriate
 final number that iterates on every doubling of i.
 
 Contributors:
-- [F45H](https://github.com/F35H)
+- [F35H](https://github.com/F35H)
 """
 function bin_length_short(binNum::T) where {T<:Integer}
-    binNum <= 0 && throw(DomainError("binNum must be a positive integer"))
+    binNum <= 0 &&
+        throw(DomainError(binNum, "binNum must be a positive integer"))
 
     finNum = 0
-    i = 1
-
-    while i <= binNum
-        i *= 2
+    n = binNum
+    while n > 0
+        n >>= 1
         finNum += 1
     end
 

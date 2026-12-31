@@ -7,6 +7,8 @@ using TheAlgorithms.Basic
         @test Basic.prefix_sum(BigInt[]) == BigInt[]
         @test Basic.prefix_sum([0.0, 0.0, 0.0]) == [0.0, 0.0, 0.0]
         @test Basic.prefix_sum([1 + 2im, 2 - 3im]) == [1 + 2im, 3 - 1im]
+        @test Basic.prefix_sum([true, true]) == [1, 2]
+        @test Basic.prefix_sum(Number[1, 2]) == [1, 3]
     end
 
     @testset "Basic: DifferenceArray" begin
@@ -21,6 +23,10 @@ using TheAlgorithms.Basic
         #Increase all elements by 1 
         DifferenceArray.add_to_arr(diff_arr, 1, 6, 1)
         @test DifferenceArray.calculate_arr(diff_arr) == [2, 4, 8, 12, 17, 22]
+        @test DifferenceArray.create_diff_arr(Int[]) == Int[]
+        @test DifferenceArray.calculate_arr(Int[]) == Int[]
+        @test_throws ArgumentError DifferenceArray.add_to_arr(diff_arr, 5, 3, 1)
+        @test_throws BoundsError DifferenceArray.add_to_arr(diff_arr, 1, 7, 1)
     end
 
     @testset "Basic: The Tower of Hanoi" begin
@@ -37,5 +43,7 @@ using TheAlgorithms.Basic
             'b' => 'c',
             'a' => 'c',
         ]
+        @test Hanoi.solve('a', 'b', 'c', 0) == Pair{Char,Char}[]
+        @test_throws DomainError Hanoi.solve('a', 'b', 'c', -1)
     end
 end

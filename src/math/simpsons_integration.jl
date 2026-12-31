@@ -25,19 +25,13 @@ true
 
 # Contributed By:- [AugustoCL](https://github.com/AugustoCL)
 """
-function simpsons_integration(f::Function, a::Real, b::Real, n::Int)
-    # width of the segments
+function simpsons_integration(f, a::Real, b::Real, n::Int)
+    (n > 0 && iseven(n)) ||
+        throw(DomainError(n, "n must be a positive even integer"))
     Δₓ = (b - a) / n
-
-    # rules of the method (check link in references)
-    a₁(i) = 2i - 2
-    a₂(i) = 2i - 1
-
-    # sum of the heights
-    Σ = sum(1:(n/2)) do i
-        return f(a + a₁(i) * Δₓ) + 4f(a + a₂(i) * Δₓ) + f(a + 2i * Δₓ)
+    Σ = f(a) + f(b)
+    for i in 1:(n-1)
+        Σ += (isodd(i) ? 4 : 2) * f(a + i * Δₓ)
     end
-
-    # approximate integral of f
     return (Δₓ / 3) * Σ
 end

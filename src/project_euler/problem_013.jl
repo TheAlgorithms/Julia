@@ -13,8 +13,7 @@ problem_013()   # returns "5537376230"
 
 Contributed by: [Praneeth Jain](https://www.github.com/PraneethJain)
 """
-function problem_013()
-    nums::Vector{BigInt} = [
+const _PE13_NUMS = BigInt[
         37107287533902102798797998220837590246510135740250
         46376937677490009712648124896970078050417018260538
         74324986199524741059474233309513058123726617309629
@@ -116,5 +115,7 @@ function problem_013()
         20849603980134001723930671666823555245252804609722
         53503534226472524250874054075591789781264330331690
     ]
-    return join(digits(sum(nums))[end:-1:end-9])
+
+function problem_013()
+    return first(string(sum(_PE13_NUMS)), 10)
 end

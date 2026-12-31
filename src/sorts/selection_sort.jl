@@ -1,14 +1,19 @@
-function selection_sort!(arr::Vector{T}) where {T}
+function selection_sort!(arr::AbstractVector{T}) where {T}
     l = length(arr)
-    for i in 1:l-1
+    @inbounds for i in 1:(l-1)
         place = i
-        for j in i+1:l
-            if arr[j] < arr[place]
+        min_val = arr[i]
+        for j in (i+1):l
+            cand = arr[j]
+            if cand < min_val
                 place = j
+                min_val = cand
             end
         end
-        temp = arr[i]
-        arr[i] = arr[place]
-        arr[place] = temp
+        if place != i
+            arr[place] = arr[i]
+            arr[i] = min_val
+        end
     end
+    return nothing
 end

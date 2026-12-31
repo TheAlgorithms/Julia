@@ -37,61 +37,62 @@ const JULIA_FIRST_INDEX = 1
 
 function create_suffic_array(
     pattern_length::Int,
-    sub_string::String,
+    sub_string::AbstractString,
 )::Vector{Int}
+    # Longest Proper Prefix which is Suffix array (1-based)
+    bytes = codeunits(sub_string)
+    lps = ones(Int, pattern_length)
+    pattern_length <= 1 && return lps
 
-    # Longest Proper Prefix which is Suffix array
-    lps::Vector{Int} = ones(Int, pattern_length)
+    index = JULIA_FIRST_INDEX
+    i = 1 + JULIA_FIRST_INDEX
 
-    index::Int = JULIA_FIRST_INDEX
-    i::Int = 1 + JULIA_FIRST_INDEX
-
-    while (i < pattern_length)
-        if sub_string[i] == sub_string[index]
+    @inbounds while i <= pattern_length
+        if bytes[i] == bytes[index]
             lps[i] = index + 1
             index += 1
             i += 1
+        elseif index != 1
+            index = lps[index-1]
         else
-            if index != 1
-                index = lps[index-1]
-            else
-                lps[i] = 1
-                i += 1
-            end
+            lps[i] = 1
+            i += 1
         end
     end
 
     return lps
 end
 
-# this function will be used to obtain the index which the substring was found
+# this function will be used to obtain the byte index at which the substring was found
 function get_index_with_kmp(
-    string::String,
-    sub_string::String,
+    string::AbstractString,
+    sub_string::AbstractString,
     ignore_case::Bool,
 )::Int
-    string = ignore_case ? lowercase(string) : string
-    sub_string = ignore_case ? lowercase(sub_string) : sub_string
+    str = ignore_case ? lowercase(string) : string
+    pat = ignore_case ? lowercase(sub_string) : sub_string
 
-    string_length::Int = length(string)
-    substring_length::Int = length(sub_string)
+    str_bytes = codeunits(str)
+    pat_bytes = codeunits(pat)
+    string_length = length(str_bytes)
+    substring_length = length(pat_bytes)
 
-    lps::Vector{Int} = create_suffic_array(substring_length, sub_string)
+    substring_length == 0 && return JULIA_FIRST_INDEX
+    substring_length > string_length && return NO_SUBSTRING_INDEX
 
-    # likewise, 1 is the first index, unlike others, where 0 is the first index
-    i::Int = JULIA_FIRST_INDEX
-    j::Int = JULIA_FIRST_INDEX
+    lps = create_suffic_array(substring_length, pat)
 
-    while i < string_length + 1 && j < substring_length + 1
-        if string[i] == sub_string[j]
+    i = JULIA_FIRST_INDEX
+    j = JULIA_FIRST_INDEX
+
+    @inbounds while i <= string_length && j <= substring_length
+        if str_bytes[i] == pat_bytes[j]
             i += 1
             j += 1
+        elseif j != 1
+            j = lps[j-1]
         else
-            if j != 1
-                j = lps[j-1]
-            else
-                i += 1
-            end
+            i += 1
         end
     end
 
@@ -100,8 +101,8 @@ end
 
 # optional function that returns boolean if string does contain the sub-string given
 function contain_substring_with_kmp(
-    string::String,
-    sub_string::String,
+    string::AbstractString,
+    sub_string::AbstractString,
     ignore_case::Bool,
 )::Bool
     return get_index_with_kmp(string, sub_string, ignore_case) !=

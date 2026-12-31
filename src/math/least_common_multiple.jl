@@ -18,16 +18,7 @@ least_common_multiple(5, -10) # returns 10
 - https://www.javatpoint.com/python-find-lcm 
 """
 
-function least_common_multiple(a::Int, b::Int)
-    if a >= b
-        common_multiple = a
-    else
-        common_multiple = b
-    end
-
-    while (common_multiple % a != 0) || (common_multiple % b != 0)
-        common_multiple += 1
-    end
-
-    return common_multiple
+function least_common_multiple(a::Integer, b::Integer)
+    (a == 0 || b == 0) && return zero(promote_type(typeof(a), typeof(b)))
+    return abs((a ÷ gcd(a, b)) * b)
 end

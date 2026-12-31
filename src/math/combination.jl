@@ -11,22 +11,7 @@ n possibilities, without repetition
 Contributed By:- [Mayur Dahibhate](https://github.com/mayurdahibhate)
 """
 
-function combination(n, r)
-    function factorial(n)
-        fact = 1
-
-        if n == 0 || n == 1
-            return fact
-        end
-
-        for i in 1:n
-            fact = fact * i
-        end
-
-        return fact
-    end
-
-    comb = factorial(n) / (factorial(r) * factorial(n - r))
-
-    return convert(Int64, comb)
+function combination(n::Integer, r::Integer)
+    n < 0 && throw(DomainError(n, "n must be non-negative"))
+    return binomial(n, r)
 end

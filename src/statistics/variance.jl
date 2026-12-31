@@ -13,8 +13,11 @@ Find the variance from a set of data.
 - [Aru Bhardwaj](https://github.com/arubhardwaj)
 """
 function variance(a)
-    avg = sum(a) / length(a)
-    x = sum((a .- avg) .^ 2)
-    s_sq = x / (length(a) - 1)
-    return (s_sq)
+    n = length(a)
+    avg = sum(a) / n
+    ss = zero(real(avg))
+    for xi in a
+        ss += abs2(xi - avg)
+    end
+    return ss / (n - 1)
 end
